@@ -1,0 +1,87 @@
+# Emsal – Android derlemesi
+# GitHub'da "Actions" sekmesinden "Android derle" iş akışını seçip "Run workflow" düğmesine basmanız yeterlidir.
+# Sonunda iki dosya üretilir (sayfanın altındaki "Artifacts" bölümünden indirilir):
+#   emsal-aab : Google Play'e yüklenecek .aab dosyası
+#   emsal-apk : Telefonunuza doğrudan kurup deneyebileceğiniz .apk dosyası
+name: Android derle
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "Sürüm kodu (Play'e her yüklemede bir artırın: 1, 2, 3…)"
+        required: true
+        default: "1"
+      version_name:
+        description: "Görünen sürüm (ör. 1.0.0)"
+        required: true
+        default: "1.0.0"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Sürüm numarasını yaz
+        run: |
+          node -e "
+            const fs=require('fs');const p='app.json';const j=JSON.parse(fs.readFileSync(p,'utf8'));
+            j.expo.version='${{ github.event.inputs.version_name }}';
+            j.expo.android.versionCode=parseInt('${{ github.event.inputs.version_code }}',10);
+            fs.writeFileSync(p,JSON.stringify(j,null,2));
+            console.log('Sürüm', j.expo.version, 'kod', j.expo.android.versionCode);
+          "
+
+      - name: Tür denetimi
+        run: npx tsc --noEmit
+
+      - name: Android projesini üret
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Yükleme anahtarını hazırla
+        env:
+          KEYSTORE_B64: ${{ secrets.EMSAL_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.EMSAL_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASS" ]; then
+            echo "::warning::EMSAL_KEYSTORE_BASE64 / EMSAL_KEYSTORE_PASSWORD tanımlı değil. APK deneme anahtarıyla imzalanacak; bu AAB Google Play'e YÜKLENEMEZ."
+            exit 0
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          {
+            echo "EMSAL_UPLOAD_STORE_FILE=$RUNNER_TEMP/upload.jks"
+            echo "EMSAL_UPLOAD_STORE_PASSWORD=$KEYSTORE_PASS"
+            echo "EMSAL_UPLOAD_KEY_ALIAS=emsal"
+            echo "EMSAL_UPLOAD_KEY_PASSWORD=$KEYSTORE_PASS"
+          } >> "$GITHUB_ENV"
+
+      - name: Derle (AAB + APK)
+        working-directory: android
+        run: ./gradlew bundleRelease assembleRelease --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: emsal-aab
+          path: android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: emsal-apk
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
