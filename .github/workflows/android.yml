@@ -74,6 +74,12 @@ jobs:
         working-directory: android
         run: ./gradlew bundleRelease assembleRelease --no-daemon --stacktrace -PopeniapStore=play
 
+      - name: İmza parmak izini göster
+        run: |
+          AAB=$(ls android/app/build/outputs/bundle/release/*.aab | head -1)
+          FP=$(keytool -printcert -jarfile "$AAB" | grep -m1 "SHA256:" | sed 's/.*SHA256: //')
+          echo "::notice::AAB imza SHA-256: $FP"
+
       - uses: actions/upload-artifact@v6
         with:
           name: emsal-aab
