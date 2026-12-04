@@ -280,7 +280,20 @@ export function SearchScreen({ onOpen }: { onOpen: (k: KararOzet, query: string)
           <View style={{ flex: 1 }}>
             <Text style={styles.errorText}>{error}</Text>
             {offline ? (
-              <Pressable onPress={() => setShowSamples(!showSamples)} hitSlop={8} style={{ marginTop: 8, marginLeft: 8 }}>
+              <Pressable
+                onPress={() => {
+                  const next = !showSamples;
+                  setShowSamples(next);
+                  if (next)
+                    setTimeout(() => {
+                      try {
+                        listRef.current?.scrollToIndex({ index: 0, viewPosition: 0, animated: true });
+                      } catch {}
+                    }, 250);
+                }}
+                hitSlop={8}
+                style={{ marginTop: 8, marginLeft: 8 }}
+              >
                 <Text style={styles.sampleLink}>
                   {showSamples ? 'Örnekleri gizle' : 'Çevrimdışı örnek kararları göster'}
                 </Text>
@@ -381,6 +394,9 @@ export function SearchScreen({ onOpen }: { onOpen: (k: KararOzet, query: string)
         renderItem={({ item, index }) => (
           <KararCard k={item} index={index} onPress={() => onOpen(item, showSamples ? '' : active?.query ?? '')} />
         )}
+        onScrollToIndexFailed={(info) =>
+          listRef.current?.scrollToOffset({ offset: info.averageItemLength * info.index + 300, animated: true })
+        }
         onEndReached={loadMore}
         onEndReachedThreshold={0.6}
         initialNumToRender={8}
