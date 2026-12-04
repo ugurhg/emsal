@@ -18,3 +18,26 @@ export const DISCLAIMER =
   'Karar metinleri, Yargıtay Başkanlığının herkese açık Karar Arama hizmetinden (karararama.yargitay.gov.tr) ' +
   'anlık olarak alınır. Uygulamada gösterilen metinler resmi nitelik taşımaz; hukuki işlemlerde kararın ' +
   'resmi kaynaktaki metni esas alınmalıdır.';
+
+/**
+ * REKLAM AYARLARI
+ * AdMob hesabınızdaki kimlikleri buraya yazın (ca-app-pub-… ile başlar).
+ * Boş bıraktığınız sürece Google'ın TEST reklamları gösterilir; para kazanılmaz ama hesabınız da riske girmez.
+ * Uygulama kimliği (…~…) ise app.json içindeki "androidAppId" alanına yazılır.
+ */
+export const ADS = {
+  /** false yaparsanız uygulama tamamen reklamsız derlenir */
+  enabled: true,
+  /** Banner reklam birimi kimliği (ca-app-pub-XXXXXXXX/YYYYYYYY) */
+  androidBanner: '',
+  /** Geçiş (interstitial) reklam birimi kimliği */
+  androidInterstitial: '',
+  /** Kaç karar kapatıldıktan sonra bir geçiş reklamı (0 = hiç gösterme) */
+  interstitialEvery: 4,
+  /** İki geçiş reklamı arasında en az kaç saniye */
+  interstitialMinGapSec: 180,
+  /** Uygulama açıldıktan sonra ilk geçiş reklamı için en az kaç saniye */
+  interstitialWarmupSec: 90,
+  /** Reklamların konuyla ilgili olması için anahtar kelimeler */
+  keywords: ['hukuk', 'avukat', 'dava', 'mahkeme', 'yargıtay kararları'],
+};

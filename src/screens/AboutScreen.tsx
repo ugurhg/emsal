@@ -1,11 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { C, radius, serif } from '../theme';
 import { APP_NAME, APP_VERSION, DISCLAIMER, SOURCE_SITE } from '../config';
-import { SectionTitle } from '../components/ui';
+import { PillButton, SectionTitle } from '../components/ui';
+import { useAds } from '../ads';
+import { AdConsentSheet } from '../components/AdConsentSheet';
 
 export function AboutScreen() {
+  const ads = useAds();
+  const [consentOpen, setConsentOpen] = useState(false);
   return (
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
       <Text style={styles.title}>Hakkında</Text>
@@ -22,12 +26,44 @@ export function AboutScreen() {
       <SectionTitle>Gizlilik</SectionTitle>
       <View style={styles.card}>
         <Text style={styles.body}>
-          {APP_NAME} hesap açtırmaz, reklam göstermez ve kişisel veri toplamaz. Yazdığınız arama ifadeleri yalnızca
-          sonuçları getirmek için doğrudan Yargıtay Başkanlığının arama servisine gönderilir; uygulama geliştiricisinin
-          herhangi bir sunucusundan geçmez. Son aramalarınız, kaydettiğiniz kararlar ve yazı boyutu tercihiniz yalnızca
-          telefonunuzda saklanır; uygulamayı kaldırdığınızda silinir.
+          {APP_NAME} hesap açtırmaz ve geliştiricisine kişisel veri göndermez. Yazdığınız arama ifadeleri yalnızca
+          sonuçları getirmek için doğrudan Yargıtay Başkanlığının arama servisine gönderilir. Son aramalarınız,
+          kaydettiğiniz kararlar ve tercihleriniz yalnızca telefonunuzda saklanır.
         </Text>
+        <Text style={[styles.body, { marginTop: 10 }]}>
+          Uygulama ücretsizdir ve Google AdMob reklamlarıyla desteklenir. Google, reklamları göstermek, ölçmek ve
+          sahteciliği önlemek için cihazınızın reklam kimliği gibi verileri işler. Ayrıntılar için Google'ın gizlilik
+          politikasına bakabilirsiniz.
+        </Text>
+        <Pressable style={styles.link} onPress={() => Linking.openURL('https://policies.google.com/technologies/partner-sites?hl=tr')}>
+          <Ionicons name="open-outline" size={16} color={C.copper} />
+          <Text style={styles.linkText}>Google, iş ortaklarının uygulamalarından gelen verileri nasıl kullanır?</Text>
+        </Pressable>
       </View>
+
+      {ads.enabled ? (
+        <>
+          <SectionTitle>Reklam tercihleri</SectionTitle>
+          <View style={styles.card}>
+            <Text style={styles.body}>
+              {ads.gdprApplies
+                ? 'Bulunduğunuz bölgede reklam izinleri Google’ın rıza formuyla yönetiliyor.'
+                : ads.kvkkChoice === 'granted'
+                  ? 'Şu an: kişiselleştirilmiş reklamlara açık rıza verdiniz.'
+                  : 'Şu an: yalnızca kişiselleştirilmemiş reklamlar gösteriliyor.'}
+            </Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 12 }}>
+              {!ads.gdprApplies ? (
+                <PillButton label="Tercihimi değiştir" variant="outline" icon="options-outline" onPress={() => setConsentOpen(true)} style={{ marginRight: 8, marginBottom: 8 }} />
+              ) : null}
+              {ads.privacyOptionsRequired ? (
+                <PillButton label="Gizlilik seçenekleri" variant="outline" icon="shield-checkmark-outline" onPress={ads.openPrivacyOptions} style={{ marginBottom: 8 }} />
+              ) : null}
+            </View>
+          </View>
+          <AdConsentSheet visible={consentOpen} onClose={() => setConsentOpen(false)} />
+        </>
+      ) : null}
 
       <SectionTitle>Kullanım ipuçları</SectionTitle>
       <View style={styles.card}>

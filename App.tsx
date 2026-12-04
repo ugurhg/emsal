@@ -11,6 +11,8 @@ import { SavedScreen } from './src/screens/SavedScreen';
 import { AboutScreen } from './src/screens/AboutScreen';
 import { SavedSummary, getSavedIndex } from './src/storage';
 import type { IconName } from './src/components/ui';
+import { AdsProvider, BottomBanner, useAds } from './src/ads';
+import { AdConsentSheet } from './src/components/AdConsentSheet';
 
 type Tab = 'ara' | 'kayit' | 'hakkinda';
 
@@ -25,6 +27,12 @@ function Shell() {
   const [tab, setTab] = useState<Tab>('ara');
   const [detail, setDetail] = useState<{ k: KararOzet; q: string } | null>(null);
   const [saved, setSaved] = useState<SavedSummary[]>([]);
+  const ads = useAds();
+
+  const closeDetail = useCallback(() => {
+    setDetail(null);
+    ads.onDecisionClosed();
+  }, [ads.onDecisionClosed]);
 
   const refreshSaved = useCallback(() => {
     getSavedIndex().then(setSaved);
@@ -35,7 +43,7 @@ function Shell() {
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (detail) {
-        setDetail(null);
+        closeDetail();
         return true;
       }
       if (tab !== 'ara') {
@@ -45,7 +53,7 @@ function Shell() {
       return false;
     });
     return () => sub.remove();
-  }, [detail, tab]);
+  }, [detail, tab, closeDetail]);
 
   return (
     <View style={styles.root}>
@@ -65,6 +73,8 @@ function Shell() {
           </View>
         ) : null}
       </View>
+
+      {tab !== 'hakkinda' && !detail ? <BottomBanner /> : null}
 
       <View style={[styles.tabBar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
         {TABS.map((t) => {
@@ -93,10 +103,12 @@ function Shell() {
           key={detail.k.id}
           base={detail.k}
           query={detail.q}
-          onBack={() => setDetail(null)}
+          onBack={closeDetail}
           onSavedChange={refreshSaved}
         />
       ) : null}
+
+      <AdConsentSheet visible={ads.needsKvkkPrompt} />
     </View>
   );
 }
@@ -104,7 +116,9 @@ function Shell() {
 export default function App() {
   return (
     <SafeAreaProvider>
-      <Shell />
+      <AdsProvider>
+        <Shell />
+      </AdsProvider>
     </SafeAreaProvider>
   );
 }

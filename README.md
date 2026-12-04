@@ -10,7 +10,8 @@ arayüzü olan bağımsız bir Android uygulamasıdır.
 - Karar okuma ekranı: vurgulu tam metin, yazı boyutu ayarı, metni seçip kopyalama
 - Tek dokunuşla künye kopyalama: `Yargıtay 6. HD, E. 2013/13464, K. 2014/4513, T. 08.04.2014`
 - Kararı kaydetme (internetsiz okuma), paylaşma, resmi kaynakta açma
-- Son aramalar; hesap, reklam ve veri toplama yok
+- Son aramalar; hesap gerekmez
+- Google AdMob reklamları (alt banner + seyrek geçiş reklamı) ve kişiselleştirilmiş reklam için KVKK açık rıza ekranı
 
 ---
 
@@ -52,16 +53,31 @@ Google Play, uygulamanın her sürümünün aynı "yükleme anahtarıyla" imzala
 2. **Create app** → Ad: *Emsal – İçtihat Arama*, dil Türkçe, Uygulama, Ücretsiz.
 3. **App content (Uygulama içeriği)** bölümündeki formlar:
    - **Privacy policy:** 4. adımdaki adres
-   - **Ads:** Reklam içermiyor
+   - **Ads:** **Evet, reklam içeriyor**
    - **App access:** Tüm işlevler kısıtlamasız
    - **Content rating:** Anketi doldurun (şiddet, cinsellik vb. yok; "kullanıcılar arası etkileşim yok")
    - **Target audience:** 18 yaş ve üzeri
-   - **Data safety:** "Uygulama kullanıcı verisi topluyor veya paylaşıyor mu?" → **Hayır**. (Arama ifadeleri yalnızca sonuç getirmek için Yargıtay servisine gider; geliştiriciye veri gelmez. Aktarım HTTPS ile şifrelidir.)
+   - **Advertising ID:** Evet, reklam amacıyla kullanılıyor
+   - **Data safety:** Reklam SDK'sı (Google AdMob) nedeniyle **"Evet, veri toplanıyor/paylaşılıyor"**. Google'ın kendi rehberine göre işaretlenecekler: *Konum → Yaklaşık konum*, *Uygulama etkinliği → Uygulama etkileşimleri*, *Uygulama bilgileri ve performans → Kilitlenme günlükleri, Teşhis*, *Cihaz veya diğer kimlikler*. Amaç: Reklam veya pazarlama, Analiz, Sahtecilik önleme. Veriler aktarım sırasında şifreleniyor: Evet. Güncel liste için: https://developers.google.com/admob/android/privacy/play-data-disclosure
    - **Government apps:** Uygulama bir devlet kurumu tarafından/adına geliştirilmedi → **Hayır**
    - **News apps:** Hayır
 4. **Store listing (Mağaza kaydı):** `store/` klasöründeki simge (512×512) ve öne çıkan görsel (1024×500); metinler aşağıda. Telefon ekran görüntülerini (en az 2) kendi telefonunuzdan alın.
 5. **Testing → Closed testing:** Yeni hesaplarda üretime çıkmadan önce **en az 12 test kullanıcısının 14 gün kesintisiz** kapalı testte kalması zorunludur. Bir test listesi oluşturup 12+ kişinin Gmail adresini ekleyin, `emsal-aab` içindeki `.aab` dosyasını yükleyin, test bağlantısını paylaşın. İlk yüklemede **Play App Signing**'i kabul edin.
 6. 14 gün dolunca **Production → Apply for production access**, ardından üretim sürümünü oluşturun.
+
+### 6. Adım — Reklam geliri (Google AdMob)
+1. https://admob.google.com → Google hesabınızla kaydolun; ödeme ve vergi bilgilerinizi girin.
+2. **Uygulamalar → Uygulama ekle → Android**. Uygulama henüz Play'de değilse "Hayır" deyip adını yazın (Play'e çıkınca bağlarsınız).
+3. Bu uygulama için iki **reklam birimi** oluşturun: **Banner** ve **Geçiş reklamı (Interstitial)**.
+4. Üç kimliği Claude'a verin (ya da kendiniz yazın):
+   - Uygulama kimliği (`ca-app-pub-…~…`) → `app.json` içindeki `androidAppId`
+   - Banner birimi (`ca-app-pub-…/…`) → `src/config.ts` içindeki `androidBanner`
+   - Geçiş birimi → `src/config.ts` içindeki `androidInterstitial`
+5. **app-ads.txt:** AdMob, Play'deki "web sitesi" adresinizin kökünde bir `app-ads.txt` dosyası ister. GitHub'da `KULLANICI-ADINIZ.github.io` adlı ikinci bir herkese açık depo açıp içine AdMob'un verdiği tek satırlık `app-ads.txt` dosyasını koyun; Play Console'daki geliştirici web sitesine `https://KULLANICI-ADINIZ.github.io` yazın.
+6. **Gizlilik ve mesajlar** (AdMob menüsü) → **GDPR** mesajını oluşturup yayınlayın (AB'deki kullanıcılar için zorunlu; uygulama bu formu kendiliğinden gösterir).
+
+> ⚠️ **Kendi reklamlarınıza asla tıklamayın** ve yakınlarınızdan tıklamalarını istemeyin; AdMob bunu "geçersiz trafik" sayar ve hesabı kalıcı kapatabilir. Kimlikleri girmeden önce yapılan derlemeler Google'ın **test** reklamlarını gösterir; bunlar para kazandırmaz ama güvenlidir.
+> Reklam sıklığı `src/config.ts` içinden ayarlanır (varsayılan: her 4 kararda bir, en az 3 dakika arayla geçiş reklamı; ilk 90 saniyede hiç yok).
 
 ### Güncelleme yayınlamak
 Claude'dan değişikliği isteyin → dosyalar depoya gelsin → **Run workflow**'u **bir artırılmış sürüm koduyla** (2, 3, …) çalıştırın → yeni `.aab`'yi Play Console'a yükleyin.
@@ -72,7 +88,7 @@ Claude'dan değişikliği isteyin → dosyalar depoya gelsin → **Run workflow*
 
 **Uygulama adı (30 karakter):** Emsal – İçtihat Arama
 
-**Kısa açıklama (80 karakter):** Yargıtay kararlarında hızlı içtihat araması. Bağımsız, reklamsız ve ücretsiz.
+**Kısa açıklama (80 karakter):** Yargıtay kararlarında hızlı içtihat araması. Bağımsız ve ücretsiz.
 
 **Tam açıklama:**
 
@@ -84,7 +100,7 @@ Emsal, Yargıtay kararlarını telefonunuzdan hızlı ve rahat aramanız için t
 • Tek dokunuşla künye kopyalama: "Yargıtay 6. HD, E. 2013/13464, K. 2014/4513, T. 08.04.2014"
 • Kararları kaydedip internetsiz okuma, paylaşma, metni kopyalama
 • Ayarlanabilir yazı boyutu, sade ve göz yormayan okuma ekranı
-• Hesap yok, reklam yok, kişisel veri toplanmaz
+• Hesap gerekmez; uygulama ücretsizdir ve reklamlarla desteklenir
 
 ÖNEMLİ: Emsal resmi bir uygulama değildir; Yargıtay Başkanlığı veya başka bir kamu kurumuyla bağlantısı yoktur. Karar metinleri, Yargıtay Başkanlığının herkese açık Karar Arama hizmetinden anlık olarak alınır. Resmi kaynak: https://karararama.yargitay.gov.tr — Uygulamadaki metinler resmi nitelik taşımaz; hukuki işlemlerde kararın resmi kaynaktaki metni esas alınmalıdır.
 

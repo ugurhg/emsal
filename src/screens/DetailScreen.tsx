@@ -21,6 +21,7 @@ import { esasNo, highlight, htmlToParagraphs, kararNo, kunye, plainText, termsFr
 import { getFontSize, getSavedKarar, isSaved, removeKarar, saveKarar, setFontSize } from '../storage';
 import { sourceUrlFor } from '../config';
 import { Chip, Highlighted, IconButton, PillButton, sonucTone } from '../components/ui';
+import { BottomBanner } from '../ads';
 
 const notify = (msg: string) => {
   if (Platform.OS === 'android') ToastAndroid.show(msg, ToastAndroid.SHORT);
@@ -198,7 +199,7 @@ export function DetailScreen({
           ListHeaderComponent={Head}
           initialNumToRender={12}
           windowSize={11}
-          contentContainerStyle={{ paddingBottom: 32 + insets.bottom }}
+          contentContainerStyle={{ paddingBottom: 32 }}
           renderItem={({ item }) => (
             <Highlighted
               segs={marks ? highlight(item, terms) : [{ t: item, hit: false }]}
@@ -214,6 +215,9 @@ export function DetailScreen({
           }
         />
       )}
+      <View style={{ paddingBottom: insets.bottom, backgroundColor: C.paper }}>
+        <BottomBanner />
+      </View>
     </View>
   );
 }
