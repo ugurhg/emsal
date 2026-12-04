@@ -18,7 +18,21 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, radius, serif } from '../theme';
 import { KararDetay, KararOzet, getKarar } from '../api';
 import { esasNo, highlight, htmlToParagraphs, kararNo, kunye, plainText, termsFrom, trDate, countHits } from '../text';
-import { getFontSize, getSavedKarar, isSaved, removeKarar, saveKarar, setFontSize } from '../storage';
+import {
+  foldersOf,
+  getFontSize,
+  getSavedIndex,
+  getSavedKarar,
+  isSaved,
+  removeKarar,
+  saveKarar,
+  setFontSize,
+  updateSavedMeta,
+} from '../storage';
+import { usePro } from '../pro';
+import { FREE } from '../config';
+import { NoteSheet } from '../components/NoteSheet';
+import { shareKararPdf } from '../pdf';
 import { sourceUrlFor } from '../config';
 import { Chip, Highlighted, IconButton, PillButton, sonucTone } from '../components/ui';
 import { BottomBanner } from '../ads';
@@ -47,6 +61,21 @@ export function DetailScreen({
   const [offline, setOffline] = useState(false);
   const [font, setFont] = useState(16);
   const [marks, setMarks] = useState(true);
+  const [folder, setFolder] = useState<string | undefined>();
+  const [note, setNote] = useState<string | undefined>();
+  const [folders, setFolders] = useState<string[]>([]);
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const pro = usePro();
+
+  const loadMeta = async () => {
+    const idx = await getSavedIndex();
+    const me = idx.find((x) => x.id === base.id);
+    setFolder(me?.folder);
+    setNote(me?.note);
+    setFolders(foldersOf(idx));
+    return idx;
+  };
 
   const load = async () => {
     setLoading(true);
@@ -79,6 +108,7 @@ export function DetailScreen({
   useEffect(() => {
     getFontSize().then(setFont);
     load();
+    loadMeta();
   }, [base.id]);
 
   const paragraphs = useMemo(() => htmlToParagraphs(karar?.kvtcontent), [karar?.kvtcontent]);
@@ -97,13 +127,52 @@ export function DetailScreen({
     if (saved) {
       await removeKarar(karar.id);
       setSaved(false);
+      setFolder(undefined);
+      setNote(undefined);
       notify('Kaydedilenlerden çıkarıldı');
     } else {
+      if (!pro.isPro && (await getSavedIndex()).length >= FREE.saveLimit) {
+        pro.openPaywall('save');
+        return;
+      }
       await saveKarar(karar);
       setSaved(true);
       notify('Kaydedildi · internetsiz de okunabilir');
     }
     onSavedChange();
+  };
+
+  const openNote = async () => {
+    if (!pro.isPro) return pro.openPaywall('organize');
+    if (!karar) return;
+    if (!saved) {
+      await saveKarar(karar);
+      setSaved(true);
+      onSavedChange();
+    }
+    await loadMeta();
+    setNoteOpen(true);
+  };
+
+  const saveNote = async (f: string, n: string) => {
+    await updateSavedMeta(base.id, { folder: f, note: n });
+    setNoteOpen(false);
+    await loadMeta();
+    onSavedChange();
+    notify('Not ve klasör kaydedildi');
+  };
+
+  const exportPdf = async () => {
+    if (!pro.isPro) return pro.openPaywall('pdf');
+    if (!karar || pdfBusy) return;
+    setPdfBusy(true);
+    try {
+      await shareKararPdf(meta, paragraphs, note);
+    } catch {
+      notify('PDF oluşturulamadı');
+    } finally {
+      setPdfBusy(false);
+    }
   };
 
   const copyKunye = async () => {
@@ -156,9 +225,38 @@ export function DetailScreen({
         </Pressable>
       </View>
 
+      {note || folder ? (
+        <Pressable style={styles.noteBox} onPress={openNote}>
+          {folder ? (
+            <Text style={styles.noteFolder}>
+              <Ionicons name="folder-outline" size={13} color={C.copper} /> {folder}
+            </Text>
+          ) : null}
+          {note ? <Text style={styles.noteText}>{note}</Text> : null}
+        </Pressable>
+      ) : null}
+
       <View style={styles.actions}>
         <PillButton icon="copy-outline" label="Metni kopyala" variant="outline" onPress={copyText} disabled={!karar} style={styles.action} />
         <PillButton icon="open-outline" label="Kaynakta aç" variant="outline" onPress={() => Linking.openURL(sourceUrlFor(meta.id))} style={styles.action} />
+      </View>
+      <View style={[styles.actions, { marginTop: 8 }]}>
+        <PillButton
+          icon="folder-open-outline"
+          label={pro.isPro ? 'Klasör / not' : 'Klasör / not · Pro'}
+          variant="outline"
+          onPress={openNote}
+          disabled={!karar}
+          style={styles.action}
+        />
+        <PillButton
+          icon="document-attach-outline"
+          label={pdfBusy ? 'Hazırlanıyor…' : pro.isPro ? 'PDF' : 'PDF · Pro'}
+          variant="outline"
+          onPress={exportPdf}
+          disabled={!karar || pdfBusy}
+          style={styles.action}
+        />
       </View>
 
       <View style={styles.readBar}>
@@ -223,6 +321,14 @@ export function DetailScreen({
           }
         />
       )}
+      <NoteSheet
+        visible={noteOpen}
+        folders={folders}
+        initialFolder={folder}
+        initialNote={note}
+        onCancel={() => setNoteOpen(false)}
+        onSave={saveNote}
+      />
       <View style={{ paddingBottom: insets.bottom, backgroundColor: C.paper }}>
         <BottomBanner />
       </View>
@@ -278,6 +384,17 @@ const styles = StyleSheet.create({
   },
   kunyeText: { flex: 1, color: C.mark, fontSize: 13.5, fontWeight: '600', marginRight: 8 },
   actions: { flexDirection: 'row', paddingHorizontal: 16 },
+  noteBox: {
+    marginHorizontal: 16,
+    marginBottom: 12,
+    padding: 12,
+    borderRadius: radius.s,
+    backgroundColor: C.copperSoft,
+    borderLeftWidth: 3,
+    borderLeftColor: C.copper,
+  },
+  noteFolder: { color: C.copper, fontWeight: '700', fontSize: 13, marginBottom: 4 },
+  noteText: { color: C.text, fontSize: 14, lineHeight: 20 },
   action: { flex: 1, marginRight: 8, height: 40 },
   readBar: {
     flexDirection: 'row',

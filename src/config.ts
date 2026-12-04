@@ -32,12 +32,32 @@ export const ADS = {
   androidBanner: '',
   /** Geçiş (interstitial) reklam birimi kimliği */
   androidInterstitial: '',
-  /** Kaç karar kapatıldıktan sonra bir geçiş reklamı (0 = hiç gösterme) */
-  interstitialEvery: 4,
   /** İki geçiş reklamı arasında en az kaç saniye */
-  interstitialMinGapSec: 180,
-  /** Uygulama açıldıktan sonra ilk geçiş reklamı için en az kaç saniye */
-  interstitialWarmupSec: 90,
+  interstitialMinGapSec: 120,
   /** Reklamların konuyla ilgili olması için anahtar kelimeler */
   keywords: ['hukuk', 'avukat', 'dava', 'mahkeme', 'yargıtay kararları'],
 };
+
+/**
+ * EMSAL PRO (Google Play aboneliği)
+ * Play Console'da oluşturulacak abonelik kimliği ve temel planlar bunlarla birebir aynı olmalı.
+ */
+export const PRO = {
+  sku: 'emsal_pro',
+  monthlyPlan: 'aylik',
+  yearlyPlan: 'yillik',
+};
+
+/** Ücretsiz sürüm sınırları */
+export const FREE = {
+  /** Günde açılabilecek farklı karar sayısı (kaydedilenler ve örnekler sayılmaz) */
+  dailyViews: 3,
+  /** Günün kaçıncı yeni kararında geçiş reklamı gösterilsin */
+  interstitialOnView: 2,
+  /** Ücretsiz kaydedilebilecek karar sayısı */
+  saveLimit: 10,
+};
+
+export const PLAY_SUBSCRIPTIONS_URL = (pkg: string) =>
+  `https://play.google.com/store/account/subscriptions?sku=${PRO.sku}&package=${pkg}`;
+export const PACKAGE_NAME = 'com.ugurhakangafar.emsal';

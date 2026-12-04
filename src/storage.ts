@@ -7,7 +7,7 @@ const K_FAV = (id: string) => `emsal:fav:${id}`;
 const K_FONT = 'emsal:fontSize';
 const K_LOOKUPS = 'emsal:lookups:v1';
 
-export type SavedSummary = KararOzet & { savedAt: number };
+export type SavedSummary = KararOzet & { savedAt: number; folder?: string; note?: string };
 
 async function readJson<T>(key: string, fallback: T): Promise<T> {
   try {
@@ -51,8 +51,14 @@ export async function isSaved(id: string) {
 export async function saveKarar(k: KararDetay) {
   const { kvtcontent, snippet, ...summary } = k;
   await writeJson(K_FAV(k.id), { ...k, snippet: undefined });
-  const index = (await getSavedIndex()).filter((x) => x.id !== k.id);
-  const next = [{ ...summary, savedAt: Date.now() }, ...index];
+  const all = await getSavedIndex();
+  const prev = all.find((x) => x.id === k.id);
+  const index = all.filter((x) => x.id !== k.id);
+  // Var olan kaydı güncellerken klasör, not ve kayıt tarihini koru
+  const next = [
+    prev ? { ...prev, ...summary, folder: prev.folder, note: prev.note } : { ...summary, savedAt: Date.now() },
+    ...index,
+  ];
   await writeJson(K_FAV_INDEX, next);
   return next;
 }
@@ -65,6 +71,25 @@ export async function removeKarar(id: string) {
   await writeJson(K_FAV_INDEX, next);
   return next;
 }
+
+/** Kayıtlı karara klasör ve not bilgisi yazar */
+export async function updateSavedMeta(id: string, patch: { folder?: string; note?: string }) {
+  const index = await getSavedIndex();
+  const next = index.map((x) =>
+    x.id === id
+      ? {
+          ...x,
+          folder: patch.folder !== undefined ? patch.folder.trim() || undefined : x.folder,
+          note: patch.note !== undefined ? patch.note.trim() || undefined : x.note,
+        }
+      : x,
+  );
+  await writeJson(K_FAV_INDEX, next);
+  return next;
+}
+
+export const foldersOf = (items: SavedSummary[]) =>
+  Array.from(new Set(items.map((x) => x.folder).filter(Boolean) as string[])).sort((a, b) => a.localeCompare(b, 'tr'));
 
 export const getSavedKarar = (id: string) => readJson<KararDetay | null>(K_FAV(id), null);
 

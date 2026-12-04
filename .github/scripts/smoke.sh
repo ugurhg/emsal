@@ -64,12 +64,21 @@ tap 'Dairesi'
 sleep 4
 shot 4-karar
 
+tap 'PDF · Pro'
+sleep 3
+shot 6-pro-pdf
 adb shell input keyevent KEYCODE_BACK
+sleep 2
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+tap 'text="Hakkında"'
 sleep 3
-tap 'text="Kaydedilenler"'
-sleep 3
-shot 5-kaydedilenler
-
+shot 7-hakkinda
+tap 'ya geç'
+sleep 4
+shot 8-pro-ekrani
+adb shell input keyevent KEYCODE_BACK
+sleep 2
 adb shell pidof "$PKG" > "$OUT/pid-son.txt" 2>&1 || echo "SÜREÇ YOK" > "$OUT/pid-son.txt"
 adb logcat -d > "$OUT/logcat-full.txt"
 adb logcat -d -b crash > "$OUT/crash.txt"

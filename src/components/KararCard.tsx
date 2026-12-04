@@ -11,12 +11,14 @@ function KararCardBase({
   onPress,
   onLongPress,
   right,
+  extra,
 }: {
   k: KararOzet;
   index?: number;
   onPress: () => void;
   onLongPress?: () => void;
   right?: React.ReactNode;
+  extra?: React.ReactNode;
 }) {
   const segs = snippetSegments(k.snippet);
   return (
@@ -57,6 +59,7 @@ function KararCardBase({
           İlk derece: {k.mahkemeAdi}
         </Text>
       ) : null}
+      {extra}
     </Pressable>
   );
 }

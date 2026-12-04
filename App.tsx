@@ -13,6 +13,11 @@ import { SavedSummary, getSavedIndex } from './src/storage';
 import type { IconName } from './src/components/ui';
 import { AdsProvider, BottomBanner, useAds } from './src/ads';
 import { AdConsentSheet } from './src/components/AdConsentSheet';
+import { ProProvider, usePro } from './src/pro';
+import { ProSheet } from './src/components/ProSheet';
+import { checkAndRecordView, viewedToday } from './src/quota';
+import { isSample } from './src/samples';
+import { FREE } from './src/config';
 
 type Tab = 'ara' | 'kayit' | 'hakkinda';
 
@@ -28,11 +33,32 @@ function Shell() {
   const [detail, setDetail] = useState<{ k: KararOzet; q: string } | null>(null);
   const [saved, setSaved] = useState<SavedSummary[]>([]);
   const ads = useAds();
+  const pro = usePro();
+  const [viewed, setViewed] = useState(0);
 
-  const closeDetail = useCallback(() => {
-    setDetail(null);
-    ads.onDecisionClosed();
-  }, [ads.onDecisionClosed]);
+  useEffect(() => {
+    viewedToday().then(setViewed);
+  }, [detail]);
+
+  const closeDetail = useCallback(() => setDetail(null), []);
+
+  /** Karar açma: ücretsiz sürümde günlük sınır ve 2. kararda geçiş reklamı */
+  const openDetail = useCallback(
+    async (k: KararOzet, q: string) => {
+      const free = !pro.isPro && !isSample(k.id) && !saved.some((s) => s.id === k.id);
+      if (free) {
+        const r = await checkAndRecordView(k.id);
+        setViewed(r.count);
+        if (!r.allowed) {
+          pro.openPaywall('limit');
+          return;
+        }
+        if (r.isNew && r.count === FREE.interstitialOnView) ads.showInterstitial();
+      }
+      setDetail({ k, q });
+    },
+    [pro.isPro, saved, ads.showInterstitial],
+  );
 
   const refreshSaved = useCallback(() => {
     getSavedIndex().then(setSaved);
@@ -60,11 +86,15 @@ function Shell() {
       <StatusBar style="dark" />
       <View style={{ flex: 1, paddingTop: insets.top }}>
         <View style={[styles.page, tab !== 'ara' && styles.hidden]}>
-          <SearchScreen onOpen={(k, q) => setDetail({ k, q })} />
+          <SearchScreen
+            onOpen={openDetail}
+            remaining={pro.isPro ? null : Math.max(0, FREE.dailyViews - viewed)}
+            onGoPro={() => pro.openPaywall('about')}
+          />
         </View>
         {tab === 'kayit' ? (
           <View style={styles.page}>
-            <SavedScreen items={saved} onOpen={(k) => setDetail({ k, q: '' })} onChanged={refreshSaved} />
+            <SavedScreen items={saved} onOpen={(k) => openDetail(k, '')} onChanged={refreshSaved} />
           </View>
         ) : null}
         {tab === 'hakkinda' ? (
@@ -109,6 +139,7 @@ function Shell() {
       ) : null}
 
       <AdConsentSheet visible={ads.needsKvkkPrompt} />
+      <ProSheet />
     </View>
   );
 }
@@ -116,9 +147,11 @@ function Shell() {
 export default function App() {
   return (
     <SafeAreaProvider>
-      <AdsProvider>
-        <Shell />
-      </AdsProvider>
+      <ProProvider>
+        <AdsProvider>
+          <Shell />
+        </AdsProvider>
+      </ProProvider>
     </SafeAreaProvider>
   );
 }

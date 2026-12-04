@@ -5,14 +5,35 @@ import { C, radius, serif } from '../theme';
 import { APP_NAME, APP_VERSION, DISCLAIMER, SOURCE_SITE } from '../config';
 import { PillButton, SectionTitle } from '../components/ui';
 import { useAds } from '../ads';
+import { usePro } from '../pro';
+import { FREE } from '../config';
 import { AdConsentSheet } from '../components/AdConsentSheet';
 
 export function AboutScreen() {
   const ads = useAds();
+  const pro = usePro();
   const [consentOpen, setConsentOpen] = useState(false);
   return (
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
       <Text style={styles.title}>Hakkında</Text>
+
+      <View style={[styles.card, { backgroundColor: C.ink, borderColor: C.ink, marginBottom: 14 }]}>
+        <Text style={[styles.cardTitle, { color: C.white }]}>{pro.isPro ? 'Emsal Pro etkin' : 'Emsal Pro'}</Text>
+        <Text style={[styles.body, { color: '#CFDDD7' }]}>
+          {pro.isPro
+            ? 'Reklamsız ve sınırsız kullanım, klasörler, notlar ve PDF çıktısı açık. Teşekkürler!'
+            : `Ücretsiz sürümde günde ${FREE.dailyViews} karar okunabilir ve ${FREE.saveLimit} karar kaydedilebilir. Pro ile sınırlar ve reklamlar kalkar; klasör, not ve PDF özellikleri açılır.`}
+        </Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 12 }}>
+          {pro.isPro ? (
+            <PillButton label="Aboneliği yönet" variant="soft" onPress={pro.manage} style={{ marginRight: 8, marginBottom: 8 }} />
+          ) : (
+            <PillButton label="Pro'ya geç" variant="soft" icon="star-outline" onPress={() => pro.openPaywall('about')} style={{ marginRight: 8, marginBottom: 8 }} />
+          )}
+          <PillButton label="Satın alımları geri yükle" variant="soft" onPress={pro.restore} style={{ marginBottom: 8 }} />
+        </View>
+        {pro.message && !pro.paywall ? <Text style={[styles.body, { color: C.mark, marginTop: 4 }]}>{pro.message}</Text> : null}
+      </View>
 
       <View style={[styles.card, { borderLeftColor: C.copper, borderLeftWidth: 4 }]}>
         <Text style={styles.cardTitle}>Resmi uygulama değildir</Text>
@@ -31,7 +52,8 @@ export function AboutScreen() {
           kaydettiğiniz kararlar ve tercihleriniz yalnızca telefonunuzda saklanır.
         </Text>
         <Text style={[styles.body, { marginTop: 10 }]}>
-          Uygulama ücretsizdir ve Google AdMob reklamlarıyla desteklenir. Google, reklamları göstermek, ölçmek ve
+          Emsal Pro aboneliği Google Play üzerinden satın alınır; ödeme bilgileriniz uygulamaya ve geliştiriciye
+          iletilmez. Uygulamanın ücretsiz sürümü Google AdMob reklamlarıyla desteklenir. Google, reklamları göstermek, ölçmek ve
           sahteciliği önlemek için cihazınızın reklam kimliği gibi verileri işler. Ayrıntılar için Google'ın gizlilik
           politikasına bakabilirsiniz.
         </Text>

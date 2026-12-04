@@ -72,7 +72,7 @@ jobs:
 
       - name: Derle (AAB + APK)
         working-directory: android
-        run: ./gradlew bundleRelease assembleRelease --no-daemon --stacktrace
+        run: ./gradlew bundleRelease assembleRelease --no-daemon --stacktrace -PopeniapStore=play
 
       - uses: actions/upload-artifact@v6
         with:

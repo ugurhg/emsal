@@ -30,7 +30,7 @@ jobs:
 
       - name: APK derle (emülatör için x86_64)
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64 -PopeniapStore=play
 
       - name: KVM izni
         run: |

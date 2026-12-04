@@ -34,7 +34,16 @@ import { Chip, Empty, PillButton, SectionTitle } from '../components/ui';
 
 const EXAMPLES = ['kira tespit', 'işe iade', 'manevi tazminat', 'ortaklığın giderilmesi', 'vergi ziyaı', 'kamulaştırmasız el atma'];
 
-export function SearchScreen({ onOpen }: { onOpen: (k: KararOzet, query: string) => void }) {
+export function SearchScreen({
+  onOpen,
+  remaining,
+  onGoPro,
+}: {
+  onOpen: (k: KararOzet, query: string) => void;
+  /** Ücretsiz sürümde bugün kalan karar hakkı; Pro'da null */
+  remaining: number | null;
+  onGoPro: () => void;
+}) {
   const [query, setQuery] = useState('');
   const [active, setActive] = useState<{ query: string; filters: Filters; sort: Sort } | null>(null);
   const [filters, setFilters] = useState<Filters>(emptyFilters());
@@ -222,6 +231,16 @@ export function SearchScreen({ onOpen }: { onOpen: (k: KararOzet, query: string)
           <Text style={styles.brandName}>{APP_NAME}</Text>
           <Text style={styles.brandTag}>{APP_TAGLINE}</Text>
         </View>
+        {remaining !== null ? (
+          <Pressable onPress={onGoPro} style={styles.quota} hitSlop={6} accessibilityLabel="Emsal Pro">
+            <Text style={styles.quotaNum}>{remaining}</Text>
+            <Text style={styles.quotaLbl}>karar{'\n'}hakkı</Text>
+          </Pressable>
+        ) : (
+          <View style={styles.proBadge}>
+            <Text style={styles.proBadgeText}>PRO</Text>
+          </View>
+        )}
       </View>
 
       <View style={styles.searchRow}>
@@ -464,6 +483,20 @@ const styles = StyleSheet.create({
   logoText: { color: C.mark, fontFamily: serif, fontSize: 28, fontWeight: '700', marginTop: -2 },
   brandName: { fontFamily: serif, fontSize: 28, color: C.ink, fontWeight: '700', letterSpacing: 0.3 },
   brandTag: { fontSize: 13, color: C.muted, marginTop: -2 },
+  quota: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: C.line,
+    backgroundColor: C.card,
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  quotaNum: { fontFamily: serif, fontSize: 22, fontWeight: '700', color: C.copper, marginRight: 5 },
+  quotaLbl: { fontSize: 10, color: C.muted, lineHeight: 12 },
+  proBadge: { backgroundColor: C.ink, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
+  proBadgeText: { color: C.mark, fontWeight: '700', fontSize: 12, letterSpacing: 1 },
   searchRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16 },
   searchBox: {
     flex: 1,

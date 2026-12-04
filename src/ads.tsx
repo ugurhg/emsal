@@ -13,6 +13,7 @@ import mobileAds, {
 import type { RequestOptions } from 'react-native-google-mobile-ads';
 import { ADS } from './config';
 import { C } from './theme';
+import { usePro } from './pro';
 
 /** 'granted' = kişiselleştirilmiş reklama açık rıza verildi; 'denied' = yalnızca kişiselleştirilmemiş reklam */
 export type KvkkChoice = 'granted' | 'denied';
@@ -31,8 +32,8 @@ type AdsState = {
   requestOptions: RequestOptions;
   setKvkkChoice: (c: KvkkChoice) => Promise<void>;
   openPrivacyOptions: () => Promise<void>;
-  /** Bir karar kapatıldığında çağrılır; uygun anda geçiş reklamı gösterir. */
-  onDecisionClosed: () => void;
+  /** Uygunsa (yüklü, Pro değil, son reklamdan yeterli süre geçti) geçiş reklamı gösterir. */
+  showInterstitial: () => boolean;
 };
 
 const Ctx = createContext<AdsState | null>(null);
@@ -45,9 +46,9 @@ export function AdsProvider({ children }: { children: React.ReactNode }) {
   const [choiceLoaded, setChoiceLoaded] = useState(false);
   const [gdprApplies, setGdpr] = useState(false);
   const [privacyOptionsRequired, setPrivacyReq] = useState(false);
-  const startedAt = useRef(Date.now());
   const lastInterstitial = useRef(0);
-  const closedCount = useRef(0);
+  const { isPro } = usePro();
+  const adsOn = ADS.enabled && !isPro;
 
   useEffect(() => {
     if (!ADS.enabled) return;
@@ -116,9 +117,9 @@ export function AdsProvider({ children }: { children: React.ReactNode }) {
   );
 
   const interstitial = useInterstitialAd({
-    adUnitId: ADS.enabled ? unit(ADS.androidInterstitial, TestIds.INTERSTITIAL) : null,
+    adUnitId: adsOn ? unit(ADS.androidInterstitial, TestIds.INTERSTITIAL) : null,
     requestOptions,
-    autoLoad: ready && ADS.interstitialEvery > 0,
+    autoLoad: ready && adsOn,
   });
 
   // Gösterilen reklam kapanınca bir sonrakini hazırla
@@ -126,31 +127,26 @@ export function AdsProvider({ children }: { children: React.ReactNode }) {
     if (interstitial.status === 'closed') interstitial.load();
   }, [interstitial.status]);
 
-  const onDecisionClosed = useCallback(() => {
-    if (!ready || ADS.interstitialEvery <= 0) return;
-    closedCount.current += 1;
+  const showInterstitial = useCallback(() => {
+    if (!ready || !adsOn || interstitial.status !== 'loaded') return false;
     const now = Date.now();
-    const okCount = closedCount.current >= ADS.interstitialEvery;
-    const okGap = now - lastInterstitial.current >= ADS.interstitialMinGapSec * 1000;
-    const okWarmup = now - startedAt.current >= ADS.interstitialWarmupSec * 1000;
-    if (okCount && okGap && okWarmup && interstitial.status === 'loaded') {
-      closedCount.current = 0;
-      lastInterstitial.current = now;
-      interstitial.show();
-    }
-  }, [ready, interstitial.status, interstitial.show]);
+    if (now - lastInterstitial.current < ADS.interstitialMinGapSec * 1000) return false;
+    lastInterstitial.current = now;
+    interstitial.show();
+    return true;
+  }, [ready, adsOn, interstitial.status, interstitial.show]);
 
   const value: AdsState = {
-    enabled: ADS.enabled,
+    enabled: adsOn,
     ready,
-    needsKvkkPrompt: ADS.enabled && choiceLoaded && kvkkChoice === null && !gdprApplies,
+    needsKvkkPrompt: adsOn && choiceLoaded && kvkkChoice === null && !gdprApplies,
     kvkkChoice,
     gdprApplies,
     privacyOptionsRequired,
     requestOptions,
     setKvkkChoice,
     openPrivacyOptions,
-    onDecisionClosed,
+    showInterstitial,
   };
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
