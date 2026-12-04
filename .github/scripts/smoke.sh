@@ -56,6 +56,10 @@ shot 3b-hata
 tap 'Çevrimdışı örnek kararları göster'
 sleep 3
 shot 3c-ornekler
+sleep 2
+adb shell input swipe 160 500 160 200 300
+sleep 2
+shot 3d-kaydirma
 tap 'Dairesi'
 sleep 4
 shot 4-karar
