@@ -87,7 +87,7 @@ function messageFor(status: number, serverMsg?: string) {
   return serverMsg || 'Beklenmeyen bir hata oluştu.';
 }
 
-async function getJson<T>(path: string, signal?: AbortSignal, timeoutMs = 45000): Promise<T> {
+async function getJson<T>(path: string, signal?: AbortSignal, timeoutMs = 25000): Promise<T> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   const onAbort = () => ctrl.abort();
@@ -101,7 +101,9 @@ async function getJson<T>(path: string, signal?: AbortSignal, timeoutMs = 45000)
     });
   } catch (e: any) {
     if (signal?.aborted) throw e;
-    if (ctrl.signal.aborted) throw new ApiError('Sunucu zamanında yanıt vermedi. Bağlantınızı kontrol edip tekrar deneyin.');
+    if (ctrl.signal.aborted) throw new ApiError(
+        'Yargıtay sunucusu yanıt vermedi. İnternet bağlantınızı kontrol edin. Yargıtay Karar Arama servisi Türkiye dışından ve bazı ağlardan (ör. VPN) erişimi engelleyebiliyor.',
+      );
     throw new ApiError('Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.');
   } finally {
     clearTimeout(timer);
