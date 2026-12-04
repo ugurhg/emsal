@@ -32,9 +32,11 @@ module.exports = function withReleaseSigning(config) {
     const relStart = tail.search(/release\s*\{/);
     const before = tail.slice(0, relStart);
     let rel = tail.slice(relStart);
+    const re = /signingConfig\s*=?\s*signingConfigs\.debug/;
+    if (!re.test(rel)) throw new Error('withReleaseSigning: release imza satırı bulunamadı');
     rel = rel.replace(
-      'signingConfig signingConfigs.debug',
-      'signingConfig System.getenv("EMSAL_UPLOAD_STORE_FILE") ? signingConfigs.release : signingConfigs.debug',
+      re,
+      'signingConfig = (System.getenv("EMSAL_UPLOAD_STORE_FILE") ? signingConfigs.release : signingConfigs.debug)',
     );
     cfg.modResults.contents = head + before + rel;
     return cfg;
