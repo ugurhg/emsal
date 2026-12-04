@@ -1,22 +1,68 @@
 #!/usr/bin/env bash
-# Emülatörde uygulamayı açar, çökme kaydı ve ekran görüntüsü toplar.
+# Emülatörde uygulamayı açar, temel akışı dener; çökme kaydı ve ekran görüntüleri toplar.
 set -x
 OUT=teshis-out
 PKG=com.ugurhakangafar.emsal
 mkdir -p "$OUT"
+
+shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
+
+# Ekrandaki ilk eşleşen öğenin ortasına dokunur (metin ya da sınıf adına göre)
+tap_where() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1
+  python3 - "$1" "$OUT/ui.xml" <<'PY'
+import re, sys
+needle, path = sys.argv[1], sys.argv[2]
+xml = open(path, encoding="utf-8", errors="ignore").read()
+for m in re.finditer(r'<node [^>]*>', xml):
+    n = m.group(0)
+    if needle in n:
+        b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n)
+        if b:
+            x1, y1, x2, y2 = map(int, b.groups())
+            print((x1 + x2) // 2, (y1 + y2) // 2)
+            break
+PY
+}
+
+tap() {
+  local xy
+  xy=$(tap_where "$1")
+  if [ -n "$xy" ]; then adb shell input tap $xy; echo "dokunuldu: $1 @ $xy"; else echo "BULUNAMADI: $1"; fi
+}
+
 APK=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
 adb install -r "$APK" > "$OUT/install.txt" 2>&1
 adb logcat -c
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
-sleep 30
-adb exec-out screencap -p > "$OUT/ekran1.png"
+sleep 25
+shot 1-acilis
 adb shell pidof "$PKG" > "$OUT/pid.txt" 2>&1 || echo "SÜREÇ YOK (çökmüş olabilir)" > "$OUT/pid.txt"
-# KVKK ekranındaki "Kişiselleştirme" düğmesine bas ve bir arama dene (koordinatlar 1080x2400 ekrana göre yaklaşık)
+
+tap 'text="Kişiselleştirme"'
+sleep 3
+shot 2-onay-sonrasi
+
+tap 'class="android.widget.EditText"'
+sleep 1
+adb shell input text "kira%stespit"
+adb shell input keyevent 66
+sleep 15
+shot 3-arama-sonucu
+
+tap 'Dairesi'
+sleep 12
+shot 4-karar
+
 adb shell input keyevent KEYCODE_BACK
 sleep 3
-adb exec-out screencap -p > "$OUT/ekran2.png"
+tap 'text="Kaydedilenler"'
+sleep 3
+shot 5-kaydedilenler
+
+adb shell pidof "$PKG" > "$OUT/pid-son.txt" 2>&1 || echo "SÜREÇ YOK" > "$OUT/pid-son.txt"
 adb logcat -d > "$OUT/logcat-full.txt"
 adb logcat -d -b crash > "$OUT/crash.txt"
-grep -E "FATAL|AndroidRuntime|ReactNativeJS|ReactNative|Exception|Error" "$OUT/logcat-full.txt" | grep -v "^.*W/" | head -400 > "$OUT/hatalar.txt"
-adb shell getprop ro.build.version.release > "$OUT/android-surumu.txt"
+grep -E "ReactNativeJS|AndroidRuntime|FATAL" "$OUT/logcat-full.txt" | head -400 > "$OUT/hatalar.txt"
 exit 0
