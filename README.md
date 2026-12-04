@@ -103,7 +103,7 @@ Emsal, Yargıtay kararlarını telefonunuzdan hızlı ve rahat aramanız için t
 • Ayarlanabilir yazı boyutu, sade ve göz yormayan okuma ekranı
 • Hesap gerekmez; uygulama ücretsizdir ve reklamlarla desteklenir
 
-ÖNEMLİ: Emsal resmi bir uygulama değildir; Yargıtay Başkanlığı veya başka bir kamu kurumuyla bağlantısı yoktur. Karar metinleri, Yargıtay Başkanlığının herkese açık Karar Arama hizmetinden anlık olarak alınır. Resmi kaynak: https://karararama.yargitay.gov.tr — Yargıtay'ın arama servisi yalnızca Türkiye'deki internet bağlantılarından erişilebilir; yurt dışında veya VPN ile arama yapılamaz. Uygulamadaki metinler resmi nitelik taşımaz; hukuki işlemlerde kararın resmi kaynaktaki metni esas alınmalıdır.
+ÖNEMLİ: Emsal resmi bir uygulama değildir; Yargıtay Başkanlığı veya başka bir kamu kurumuyla bağlantısı yoktur. Karar metinleri, Yargıtay Başkanlığının herkese açık Karar Arama hizmetinden anlık olarak alınır. Resmi kaynak: https://karararama.yargitay.gov.tr — Yargıtay'ın arama servisi yurt dışından gelen bağlantıları yanıtlamayabilir; uygulamayı Türkiye'deki bir internet bağlantısıyla kullanın. Uygulamadaki metinler resmi nitelik taşımaz; hukuki işlemlerde kararın resmi kaynaktaki metni esas alınmalıdır.
 
 **Kategori:** Kitaplar ve Referans (alternatif: Verimlilik)
 
