@@ -1,0 +1,16 @@
+# Teşhis: Yargıtay arama servisine GitHub sunucusundan (ABD) erişilebiliyor mu?
+name: Ag testi
+on:
+  workflow_dispatch:
+jobs:
+  net:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Servise istek
+        run: |
+          for u in "https://karararama-services.yargitay.gov.tr/api/kararlar/index-stats" "https://karararama.yargitay.gov.tr/" "https://www.yargitay.gov.tr/"; do
+            r=$(curl -s -o /tmp/b -m 25 -w "%{http_code} %{time_total}s" -A "okhttp/4.12.0" "$u" 2>&1 || true)
+            echo "::notice::$u -> $r -> $(head -c 120 /tmp/b 2>/dev/null | tr -d '\n')"
+          done
+          echo "::notice::runner IP: $(curl -s -m 10 https://api.ipify.org)"
