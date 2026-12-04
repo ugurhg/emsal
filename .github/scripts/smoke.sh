@@ -50,9 +50,14 @@ adb shell input text "kira%stespit"
 adb shell input keyevent 66
 sleep 15
 shot 3-arama-sonucu
-
+# Yurt dışındaki emülatörden Yargıtay'a ulaşılamaz; 25 sn sonra hata ve örnek bağlantısı beklenir
+sleep 20
+shot 3b-hata
+tap 'Çevrimdışı örnek kararları göster'
+sleep 3
+shot 3c-ornekler
 tap 'Dairesi'
-sleep 12
+sleep 4
 shot 4-karar
 
 adb shell input keyevent KEYCODE_BACK

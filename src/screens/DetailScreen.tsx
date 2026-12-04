@@ -51,6 +51,11 @@ export function DetailScreen({
   const load = async () => {
     setLoading(true);
     setError(null);
+    // Gömülü örnek kararlar beklemeden gösterilir; sunucuya ulaşılırsa güncel metinle değiştirilir.
+    if ((base as KararDetay).kvtcontent) {
+      setKarar(base as KararDetay);
+      setOffline(true);
+    }
     const local = await getSavedKarar(base.id);
     setSaved(!!local || (await isSaved(base.id)));
     try {
@@ -61,6 +66,9 @@ export function DetailScreen({
     } catch (e: any) {
       if (local) {
         setKarar(local);
+        setOffline(true);
+      } else if (base && (base as KararDetay).kvtcontent) {
+        setKarar(base as KararDetay); // gömülü örnek karar
         setOffline(true);
       } else setError(e?.message || 'Karar yüklenemedi.');
     } finally {
@@ -156,7 +164,7 @@ export function DetailScreen({
       <View style={styles.readBar}>
         <Text style={styles.readLabel}>
           {terms.length ? `${hits} eşleşme` : 'Karar metni'}
-          {offline ? ' · kayıtlı kopya' : ''}
+          {offline ? ' · çevrimdışı kopya' : ''}
         </Text>
         {terms.length ? (
           <Pressable onPress={() => setMarks(!marks)} hitSlop={8} style={{ marginRight: 12 }}>

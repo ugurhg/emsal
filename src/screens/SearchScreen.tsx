@@ -28,6 +28,7 @@ import { MAX_QUERY, MAX_RESULTS, MAX_WORDS, MIN_QUERY, PAGE_SIZE, SOURCE_SITE, A
 import { fmtInt, trDate } from '../text';
 import { clearHistory, getCachedLookups, getHistory, pushHistory, setCachedLookups } from '../storage';
 import { KararCard } from '../components/KararCard';
+import { SAMPLES } from '../samples';
 import { FilterSheet } from '../components/FilterSheet';
 import { Chip, Empty, PillButton, SectionTitle } from '../components/ui';
 
@@ -44,6 +45,8 @@ export function SearchScreen({ onOpen }: { onOpen: (k: KararOzet, query: string)
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [offline, setOffline] = useState(false);
+  const [showSamples, setShowSamples] = useState(false);
   const [elapsed, setElapsed] = useState<number | null>(null);
   const [history, setHistory] = useState<string[]>([]);
   const [stats, setStats] = useState<number | null>(null);
@@ -101,6 +104,8 @@ export function SearchScreen({ onOpen }: { onOpen: (k: KararOzet, query: string)
     abortRef.current = ctrl;
     setLoading(true);
     setError(null);
+    setOffline(false);
+    setShowSamples(false);
     setActive({ query: q.trim(), filters: f, sort: s });
     const t0 = Date.now();
     try {
@@ -117,6 +122,7 @@ export function SearchScreen({ onOpen }: { onOpen: (k: KararOzet, query: string)
       setItems([]);
       setTotal(0);
       setError(e?.message || 'Arama yapılamadı.');
+      setOffline(e?.status === undefined);
     } finally {
       if (!ctrl.signal.aborted) setLoading(false);
     }
@@ -271,8 +277,24 @@ export function SearchScreen({ onOpen }: { onOpen: (k: KararOzet, query: string)
       {error ? (
         <View style={styles.errorBox}>
           <Ionicons name="alert-circle-outline" size={20} color={C.danger} />
-          <Text style={styles.errorText}>{error}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.errorText}>{error}</Text>
+            {offline ? (
+              <Pressable onPress={() => setShowSamples(!showSamples)} hitSlop={8} style={{ marginTop: 8, marginLeft: 8 }}>
+                <Text style={styles.sampleLink}>
+                  {showSamples ? 'Örnekleri gizle' : 'Çevrimdışı örnek kararları göster'}
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
         </View>
+      ) : null}
+
+      {showSamples ? (
+        <Text style={styles.count}>
+          Sunucuya ulaşılamadığı için uygulamaya gömülü 3 örnek karar gösteriliyor. Arama, Yargıtay servisine erişim
+          sağlandığında çalışır.
+        </Text>
       ) : null}
 
       {active && !loading && !error ? (
@@ -352,12 +374,12 @@ export function SearchScreen({ onOpen }: { onOpen: (k: KararOzet, query: string)
     <View style={{ flex: 1 }}>
       <FlatList
         ref={listRef}
-        data={active && !error ? items : []}
+        data={showSamples ? SAMPLES : active && !error ? items : []}
         keyExtractor={(x) => x.id}
         ListHeaderComponent={Header}
         keyboardShouldPersistTaps="handled"
         renderItem={({ item, index }) => (
-          <KararCard k={item} index={index} onPress={() => onOpen(item, active?.query ?? '')} />
+          <KararCard k={item} index={index} onPress={() => onOpen(item, showSamples ? '' : active?.query ?? '')} />
         )}
         onEndReached={loadMore}
         onEndReachedThreshold={0.6}
@@ -387,6 +409,8 @@ export function SearchScreen({ onOpen }: { onOpen: (k: KararOzet, query: string)
         ListFooterComponent={
           loadingMore ? (
             <ActivityIndicator style={{ margin: 24 }} color={C.ink} />
+          ) : showSamples ? (
+            <View style={{ height: 24 }} />
           ) : reachedEnd ? (
             <Text style={styles.end}>
               {capped ? `Gösterilebilen ilk ${fmtInt(MAX_RESULTS)} sonucun sonuna geldiniz.` : 'Listenin sonu.'}
@@ -490,5 +514,6 @@ const styles = StyleSheet.create({
   tipBody: { fontSize: 14, color: C.text, lineHeight: 21 },
   sourceLine: { flexDirection: 'row', alignItems: 'center', marginTop: 24, marginBottom: 12 },
   sourceText: { fontSize: 12, color: C.muted, marginLeft: 6, flex: 1 },
+  sampleLink: { color: C.copper, fontWeight: '700', fontSize: 14 },
   end: { textAlign: 'center', color: C.muted, fontSize: 13, margin: 24 },
 });
