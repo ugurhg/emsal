@@ -62,8 +62,9 @@ Google Play, uygulamanın her sürümünün aynı "yükleme anahtarıyla" imzala
    - **Government apps:** Uygulama bir devlet kurumu tarafından/adına geliştirilmedi → **Hayır**
    - **News apps:** Hayır
 4. **Store listing (Mağaza kaydı):** `store/` klasöründeki simge (512×512) ve öne çıkan görsel (1024×500); metinler aşağıda. Telefon ekran görüntülerini (en az 2) kendi telefonunuzdan alın.
-5. **Testing → Closed testing:** Yeni hesaplarda üretime çıkmadan önce **en az 12 test kullanıcısının 14 gün kesintisiz** kapalı testte kalması zorunludur. Bir test listesi oluşturup 12+ kişinin Gmail adresini ekleyin, `emsal-aab` içindeki `.aab` dosyasını yükleyin, test bağlantısını paylaşın. İlk yüklemede **Play App Signing**'i kabul edin.
-6. 14 gün dolunca **Production → Apply for production access**, ardından üretim sürümünü oluşturun.
+5. **Ülkeler/bölgeler:** Hem kapalı testte hem üretimde (Production → Countries/regions) **yalnızca Türkiye**'yi seçin. Yargıtay Karar Arama servisi yurt dışından gelen bağlantıları yanıtlamıyor; uygulama bu durumda kullanıcıya açıklama ve 3 gömülü örnek karar gösterir (Google incelemesi de böylece boş ekranla karşılaşmaz).
+6. **Testing → Closed testing:** Yeni hesaplarda üretime çıkmadan önce **en az 12 test kullanıcısının 14 gün kesintisiz** kapalı testte kalması zorunludur. Bir test listesi oluşturup 12+ kişinin Gmail adresini ekleyin, `emsal-aab` içindeki `.aab` dosyasını yükleyin, test bağlantısını paylaşın. İlk yüklemede **Play App Signing**'i kabul edin.
+7. 14 gün dolunca **Production → Apply for production access**, ardından üretim sürümünü oluşturun.
 
 ### 6. Adım — Reklam geliri (Google AdMob)
 1. https://admob.google.com → Google hesabınızla kaydolun; ödeme ve vergi bilgilerinizi girin.
@@ -102,7 +103,7 @@ Emsal, Yargıtay kararlarını telefonunuzdan hızlı ve rahat aramanız için t
 • Ayarlanabilir yazı boyutu, sade ve göz yormayan okuma ekranı
 • Hesap gerekmez; uygulama ücretsizdir ve reklamlarla desteklenir
 
-ÖNEMLİ: Emsal resmi bir uygulama değildir; Yargıtay Başkanlığı veya başka bir kamu kurumuyla bağlantısı yoktur. Karar metinleri, Yargıtay Başkanlığının herkese açık Karar Arama hizmetinden anlık olarak alınır. Resmi kaynak: https://karararama.yargitay.gov.tr — Uygulamadaki metinler resmi nitelik taşımaz; hukuki işlemlerde kararın resmi kaynaktaki metni esas alınmalıdır.
+ÖNEMLİ: Emsal resmi bir uygulama değildir; Yargıtay Başkanlığı veya başka bir kamu kurumuyla bağlantısı yoktur. Karar metinleri, Yargıtay Başkanlığının herkese açık Karar Arama hizmetinden anlık olarak alınır. Resmi kaynak: https://karararama.yargitay.gov.tr — Yargıtay'ın arama servisi yalnızca Türkiye'deki internet bağlantılarından erişilebilir; yurt dışında veya VPN ile arama yapılamaz. Uygulamadaki metinler resmi nitelik taşımaz; hukuki işlemlerde kararın resmi kaynaktaki metni esas alınmalıdır.
 
 **Kategori:** Kitaplar ve Referans (alternatif: Verimlilik)
 
