@@ -71,6 +71,7 @@ adb shell input keyevent KEYCODE_BACK
 sleep 2
 adb shell input keyevent KEYCODE_BACK
 sleep 2
+for i in 1 2 3 4; do adb shell input swipe 160 150 160 560 200; sleep 1; done
 tap 'content-desc="Menü"'
 sleep 2
 shot 7a-menu
