@@ -15,16 +15,16 @@ import { AdsProvider, BottomBanner, useAds } from './src/ads';
 import { AdConsentSheet } from './src/components/AdConsentSheet';
 import { ProProvider, usePro } from './src/pro';
 import { ProSheet } from './src/components/ProSheet';
-import { checkAndRecordView, viewedToday } from './src/quota';
+import { addRewardViews, checkAndRecordView, remainingToday } from './src/quota';
+import { MenuSheet } from './src/components/MenuSheet';
 import { isSample } from './src/samples';
 import { FREE } from './src/config';
 
-type Tab = 'ara' | 'kayit' | 'hakkinda';
+type Tab = 'ara' | 'kayit';
 
 const TABS: { key: Tab; label: string; icon: IconName; iconOn: IconName }[] = [
   { key: 'ara', label: 'Ara', icon: 'search-outline', iconOn: 'search' },
   { key: 'kayit', label: 'Kaydedilenler', icon: 'bookmark-outline', iconOn: 'bookmark' },
-  { key: 'hakkinda', label: 'Hakkında', icon: 'information-circle-outline', iconOn: 'information-circle' },
 ];
 
 function Shell() {
@@ -34,31 +34,51 @@ function Shell() {
   const [saved, setSaved] = useState<SavedSummary[]>([]);
   const ads = useAds();
   const pro = usePro();
-  const [viewed, setViewed] = useState(0);
+  const [remaining, setRemaining] = useState<number>(FREE.dailyViews);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  /** Hak dolduğu için açılamayan karar; ödüllü reklamdan sonra açılır */
+  const [pending, setPending] = useState<{ k: KararOzet; q: string } | null>(null);
 
   useEffect(() => {
-    viewedToday().then(setViewed);
+    remainingToday().then(setRemaining);
   }, [detail]);
 
   const closeDetail = useCallback(() => setDetail(null), []);
 
-  /** Karar açma: ücretsiz sürümde günlük sınır ve 2. kararda geçiş reklamı */
+  /** Karar açma: ücretsiz sürümde günlük sınır; dolunca abonelik ya da ödüllü reklam seçeneği */
   const openDetail = useCallback(
     async (k: KararOzet, q: string) => {
       const free = !pro.isPro && !isSample(k.id) && !saved.some((s) => s.id === k.id);
       if (free) {
         const r = await checkAndRecordView(k.id);
-        setViewed(r.count);
+        setRemaining(r.remaining);
         if (!r.allowed) {
+          setPending({ k, q });
           pro.openPaywall('limit');
           return;
         }
-        if (r.isNew && r.count === FREE.interstitialOnView) ads.showInterstitial();
       }
       setDetail({ k, q });
     },
-    [pro.isPro, saved, ads.showInterstitial],
+    [pro.isPro, saved],
   );
+
+  /** Kullanıcı "reklam izle"ye dokundu: ödül kazanılınca hak eklenir ve bekleyen karar açılır */
+  const watchAdForViews = useCallback(() => {
+    const started = ads.watchRewarded(async () => {
+      setRemaining(await addRewardViews());
+      const p = pending;
+      setPending(null);
+      if (p) {
+        const r = await checkAndRecordView(p.k.id);
+        setRemaining(r.remaining);
+        if (r.allowed) setDetail(p);
+      }
+    });
+    if (started) pro.closePaywall();
+    return started;
+  }, [ads.watchRewarded, pending]);
 
   const refreshSaved = useCallback(() => {
     getSavedIndex().then(setSaved);
@@ -68,6 +88,10 @@ function Shell() {
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (aboutOpen) {
+        setAboutOpen(false);
+        return true;
+      }
       if (detail) {
         closeDetail();
         return true;
@@ -79,7 +103,7 @@ function Shell() {
       return false;
     });
     return () => sub.remove();
-  }, [detail, tab, closeDetail]);
+  }, [detail, tab, closeDetail, aboutOpen]);
 
   return (
     <View style={styles.root}>
@@ -88,8 +112,9 @@ function Shell() {
         <View style={[styles.page, tab !== 'ara' && styles.hidden]}>
           <SearchScreen
             onOpen={openDetail}
-            remaining={pro.isPro ? null : Math.max(0, FREE.dailyViews - viewed)}
+            remaining={pro.isPro ? null : remaining}
             onGoPro={() => pro.openPaywall('about')}
+            onMenu={() => setMenuOpen(true)}
           />
         </View>
         {tab === 'kayit' ? (
@@ -97,14 +122,9 @@ function Shell() {
             <SavedScreen items={saved} onOpen={(k) => openDetail(k, '')} onChanged={refreshSaved} />
           </View>
         ) : null}
-        {tab === 'hakkinda' ? (
-          <View style={styles.page}>
-            <AboutScreen />
-          </View>
-        ) : null}
       </View>
 
-      {tab !== 'hakkinda' && !detail ? <BottomBanner /> : null}
+      {!detail && !aboutOpen ? <BottomBanner /> : null}
 
       <View style={[styles.tabBar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
         {TABS.map((t) => {
@@ -138,8 +158,11 @@ function Shell() {
         />
       ) : null}
 
+      {aboutOpen ? <AboutScreen onBack={() => setAboutOpen(false)} /> : null}
+
+      <MenuSheet visible={menuOpen} onClose={() => setMenuOpen(false)} onAbout={() => setAboutOpen(true)} />
       <AdConsentSheet visible={ads.needsKvkkPrompt} />
-      <ProSheet />
+      <ProSheet onWatchAd={watchAdForViews} rewardState={ads.enabled ? ads.rewardState : null} />
     </View>
   );
 }

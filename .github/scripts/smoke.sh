@@ -71,6 +71,9 @@ adb shell input keyevent KEYCODE_BACK
 sleep 2
 adb shell input keyevent KEYCODE_BACK
 sleep 2
+tap 'content-desc="Menü"'
+sleep 2
+shot 7a-menu
 tap 'text="Hakkında"'
 sleep 3
 shot 7-hakkinda

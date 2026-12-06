@@ -1,21 +1,28 @@
 import React, { useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, radius, serif } from '../theme';
 import { APP_NAME, APP_VERSION, DISCLAIMER, SOURCE_SITE } from '../config';
-import { PillButton, SectionTitle } from '../components/ui';
+import { IconButton, PillButton, SectionTitle } from '../components/ui';
 import { useAds } from '../ads';
 import { usePro } from '../pro';
 import { FREE } from '../config';
 import { AdConsentSheet } from '../components/AdConsentSheet';
 
-export function AboutScreen() {
+/** Menü → Hakkında: tam ekran açılan sayfa */
+export function AboutScreen({ onBack }: { onBack: () => void }) {
   const ads = useAds();
   const pro = usePro();
+  const insets = useSafeAreaInsets();
   const [consentOpen, setConsentOpen] = useState(false);
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
-      <Text style={styles.title}>Hakkında</Text>
+    <View style={[styles.root, { paddingTop: insets.top }]}>
+    <View style={styles.topBar}>
+      <IconButton name="chevron-back" label="Geri" onPress={onBack} />
+      <Text style={styles.topTitle}>Hakkında</Text>
+    </View>
+    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 + insets.bottom }}>
 
       <View style={[styles.card, { backgroundColor: C.ink, borderColor: C.ink, marginBottom: 14 }]}>
         <Text style={[styles.cardTitle, { color: C.white }]}>{pro.isPro ? 'Emsal Pro etkin' : 'Emsal Pro'}</Text>
@@ -33,15 +40,6 @@ export function AboutScreen() {
           <PillButton label="Satın alımları geri yükle" variant="soft" onPress={pro.restore} style={{ marginBottom: 8 }} />
         </View>
         {pro.message && !pro.paywall ? <Text style={[styles.body, { color: C.mark, marginTop: 4 }]}>{pro.message}</Text> : null}
-      </View>
-
-      <View style={[styles.card, { borderLeftColor: C.copper, borderLeftWidth: 4 }]}>
-        <Text style={styles.cardTitle}>Resmi uygulama değildir</Text>
-        <Text style={styles.body}>{DISCLAIMER}</Text>
-        <Pressable style={styles.link} onPress={() => Linking.openURL(SOURCE_SITE)}>
-          <Ionicons name="open-outline" size={16} color={C.copper} />
-          <Text style={styles.linkText}>Resmi kaynak: karararama.yargitay.gov.tr</Text>
-        </Pressable>
       </View>
 
       <SectionTitle>Gizlilik</SectionTitle>
@@ -98,15 +96,34 @@ export function AboutScreen() {
         </Text>
       </View>
 
+      <View style={[styles.card, { borderLeftColor: C.copper, borderLeftWidth: 4, marginTop: 22 }]}>
+        <Text style={styles.cardTitle}>Resmi uygulama değildir</Text>
+        <Text style={styles.body}>{DISCLAIMER}</Text>
+        <Pressable style={styles.link} onPress={() => Linking.openURL(SOURCE_SITE)}>
+          <Ionicons name="open-outline" size={16} color={C.copper} />
+          <Text style={styles.linkText}>Resmi kaynak: karararama.yargitay.gov.tr</Text>
+        </Pressable>
+      </View>
+
       <Text style={styles.version}>
         {APP_NAME} · sürüm {APP_VERSION}
       </Text>
     </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: serif, fontSize: 28, color: C.ink, fontWeight: '700', marginBottom: 14 },
+  root: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: C.paper },
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 56,
+    paddingHorizontal: 6,
+    borderBottomWidth: 1,
+    borderBottomColor: C.line,
+  },
+  topTitle: { fontFamily: serif, fontSize: 20, color: C.ink, fontWeight: '700', marginLeft: 4 },
   card: { backgroundColor: C.card, borderRadius: radius.m, padding: 16, borderWidth: 1, borderColor: C.line },
   cardTitle: { fontFamily: serif, fontSize: 17, color: C.ink, fontWeight: '700', marginBottom: 6 },
   body: { fontSize: 14.5, color: C.text, lineHeight: 22 },

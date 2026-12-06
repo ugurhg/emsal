@@ -38,11 +38,13 @@ export function SearchScreen({
   onOpen,
   remaining,
   onGoPro,
+  onMenu,
 }: {
   onOpen: (k: KararOzet, query: string) => void;
   /** Ücretsiz sürümde bugün kalan karar hakkı; Pro'da null */
   remaining: number | null;
   onGoPro: () => void;
+  onMenu: () => void;
 }) {
   const [query, setQuery] = useState('');
   const [active, setActive] = useState<{ query: string; filters: Filters; sort: Sort } | null>(null);
@@ -241,6 +243,9 @@ export function SearchScreen({
             <Text style={styles.proBadgeText}>PRO</Text>
           </View>
         )}
+        <Pressable onPress={onMenu} hitSlop={10} style={styles.menuBtn} accessibilityLabel="Menü" accessibilityRole="button">
+          <Ionicons name="ellipsis-vertical" size={20} color={C.inkSoft} />
+        </Pressable>
       </View>
 
       <View style={styles.searchRow}>
@@ -495,6 +500,7 @@ const styles = StyleSheet.create({
   },
   quotaNum: { fontFamily: serif, fontSize: 22, fontWeight: '700', color: C.copper, marginRight: 5 },
   quotaLbl: { fontSize: 10, color: C.muted, lineHeight: 12 },
+  menuBtn: { marginLeft: 6, padding: 6 },
   proBadge: { backgroundColor: C.ink, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
   proBadgeText: { color: C.mark, fontWeight: '700', fontSize: 12, letterSpacing: 1 },
   searchRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16 },

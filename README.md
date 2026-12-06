@@ -11,7 +11,7 @@ arayüzü olan bağımsız bir Android uygulamasıdır.
 - Tek dokunuşla künye kopyalama: `Yargıtay 6. HD, E. 2013/13464, K. 2014/4513, T. 08.04.2014`
 - Kararı kaydetme (internetsiz okuma), paylaşma, resmi kaynakta açma
 - Son aramalar; hesap gerekmez
-- Ücretsiz sürüm: sınırsız arama, günde 3 karar okuma, 10 kayıt; alt banner ve günün 2. kararında geçiş reklamı (Google AdMob); kişiselleştirilmiş reklam için KVKK açık rıza ekranı
+- Ücretsiz sürüm: sınırsız arama, günde 3 karar okuma, 10 kayıt; alt banner (Google AdMob); günlük hak dolunca isteğe bağlı ödüllü reklamla +3 karar; kişiselleştirilmiş reklam için KVKK açık rıza ekranı
 - **Emsal Pro** (Google Play aboneliği, aylık/yıllık): reklamsız, sınırsız okuma ve kayıt, klasörler ve notlar, künyeli PDF çıktısı
 
 ---
@@ -71,16 +71,16 @@ Google Play, uygulamanın her sürümünün aynı "yükleme anahtarıyla" imzala
 ### 6. Adım — Reklam geliri (Google AdMob)
 1. https://admob.google.com → Google hesabınızla kaydolun; ödeme ve vergi bilgilerinizi girin.
 2. **Uygulamalar → Uygulama ekle → Android**. Uygulama henüz Play'de değilse "Hayır" deyip adını yazın (Play'e çıkınca bağlarsınız).
-3. Bu uygulama için iki **reklam birimi** oluşturun: **Banner** ve **Geçiş reklamı (Interstitial)**.
+3. Bu uygulama için iki **reklam birimi** oluşturun: **Banner** ve **Ödüllü (Rewarded)**. Ödüllü birimde ödül olarak "1 adet / karar hakkı" yazmanız yeterli; uygulama kendi +3 hakkını verir.
 4. Üç kimliği Claude'a verin (ya da kendiniz yazın):
    - Uygulama kimliği (`ca-app-pub-…~…`) → `app.json` içindeki `androidAppId`
    - Banner birimi (`ca-app-pub-…/…`) → `src/config.ts` içindeki `androidBanner`
-   - Geçiş birimi → `src/config.ts` içindeki `androidInterstitial`
+   - Ödüllü birim → `src/config.ts` içindeki `androidRewarded`
 5. **app-ads.txt:** AdMob, Play'deki "web sitesi" adresinizin kökünde bir `app-ads.txt` dosyası ister. GitHub'da `KULLANICI-ADINIZ.github.io` adlı ikinci bir herkese açık depo açıp içine AdMob'un verdiği tek satırlık `app-ads.txt` dosyasını koyun; Play Console'daki geliştirici web sitesine `https://KULLANICI-ADINIZ.github.io` yazın.
 6. **Gizlilik ve mesajlar** (AdMob menüsü) → **GDPR** mesajını oluşturup yayınlayın (AB'deki kullanıcılar için zorunlu; uygulama bu formu kendiliğinden gösterir).
 
 > ⚠️ **Kendi reklamlarınıza asla tıklamayın** ve yakınlarınızdan tıklamalarını istemeyin; AdMob bunu "geçersiz trafik" sayar ve hesabı kalıcı kapatabilir. Kimlikleri girmeden önce yapılan derlemeler Google'ın **test** reklamlarını gösterir; bunlar para kazandırmaz ama güvenlidir.
-> Reklam sıklığı `src/config.ts` içinden ayarlanır (varsayılan: her 4 kararda bir, en az 3 dakika arayla geçiş reklamı; ilk 90 saniyede hiç yok).
+> Uygulamada kendiliğinden açılan tam ekran reklam yoktur. Tam ekran reklam yalnızca günlük hakkı dolan kullanıcı "Reklam izle, 3 karar hakkı kazan" seçeneğine dokunursa gösterilir.
 
 ### 7. Adım — Emsal Pro aboneliği (Google Play)
 Uygulama sunucu kullanmaz; abonelik durumu doğrudan Google Play'den okunur.
@@ -97,7 +97,7 @@ Uygulama sunucu kullanmaz; abonelik durumu doğrudan Google Play'den okunur.
 6. **Ayarlar → Lisans testi**: Kendi Gmail adresinizi ekleyin; böylece satın almayı gerçek para ödemeden deneyebilirsiniz.
 7. Uygulamada test: Hakkında → Pro'ya geç → plan seç → satın al. Pro etkinleşince reklamlar kalkar, sınır kalkar, Klasör/not ve PDF açılır.
 
-Ücretsiz sürüm sınırları ve reklam ayarları `src/config.ts` içindeki `FREE` ve `ADS` bölümlerinden değiştirilebilir (günde 3 karar, 2. kararda geçiş reklamı, 10 kayıt).
+Ücretsiz sürüm sınırları ve reklam ayarları `src/config.ts` içindeki `FREE` ve `ADS` bölümlerinden değiştirilebilir (günde 3 karar, ödüllü reklamla +3 karar, 10 kayıt).
 
 ### Güncelleme yayınlamak
 Claude'dan değişikliği isteyin → dosyalar depoya gelsin → **Run workflow**'u **bir artırılmış sürüm koduyla** (2, 3, …) çalıştırın → yeni `.aab`'yi Play Console'a yükleyin.

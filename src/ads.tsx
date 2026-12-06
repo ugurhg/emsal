@@ -8,7 +8,7 @@ import mobileAds, {
   BannerAdSize,
   MaxAdContentRating,
   TestIds,
-  useInterstitialAd,
+  useRewardedAd,
 } from 'react-native-google-mobile-ads';
 import type { RequestOptions } from 'react-native-google-mobile-ads';
 import { ADS } from './config';
@@ -32,8 +32,13 @@ type AdsState = {
   requestOptions: RequestOptions;
   setKvkkChoice: (c: KvkkChoice) => Promise<void>;
   openPrivacyOptions: () => Promise<void>;
-  /** Uygunsa (yüklü, Pro değil, son reklamdan yeterli süre geçti) geçiş reklamı gösterir. */
-  showInterstitial: () => boolean;
+  /** Ödüllü reklamın durumu: hazır, yükleniyor ya da şu an yok */
+  rewardState: 'ready' | 'loading' | 'unavailable';
+  /**
+   * Kullanıcının açıkça istediği ödüllü reklamı gösterir.
+   * onEarned: kullanıcı ödülü kazandığında (reklam kapanınca) bir kez çağrılır.
+   */
+  watchRewarded: (onEarned: () => void) => boolean;
 };
 
 const Ctx = createContext<AdsState | null>(null);
@@ -46,8 +51,9 @@ export function AdsProvider({ children }: { children: React.ReactNode }) {
   const [choiceLoaded, setChoiceLoaded] = useState(false);
   const [gdprApplies, setGdpr] = useState(false);
   const [privacyOptionsRequired, setPrivacyReq] = useState(false);
-  const lastInterstitial = useRef(0);
   const { isPro } = usePro();
+  const onEarnedRef = useRef<(() => void) | null>(null);
+  const earnedRef = useRef(false);
   const adsOn = ADS.enabled && !isPro;
 
   useEffect(() => {
@@ -116,25 +122,50 @@ export function AdsProvider({ children }: { children: React.ReactNode }) {
     [personalized],
   );
 
-  const interstitial = useInterstitialAd({
-    adUnitId: adsOn ? unit(ADS.androidInterstitial, TestIds.INTERSTITIAL) : null,
+  const rewarded = useRewardedAd({
+    adUnitId: adsOn ? unit(ADS.androidRewarded, TestIds.REWARDED) : null,
     requestOptions,
     autoLoad: ready && adsOn,
   });
 
-  // Gösterilen reklam kapanınca bir sonrakini hazırla
+  // Ödül kazanıldığını işaretle
   useEffect(() => {
-    if (interstitial.status === 'closed') interstitial.load();
-  }, [interstitial.status]);
+    if (rewarded.earnedReward) earnedRef.current = true;
+  }, [rewarded.earnedReward]);
 
-  const showInterstitial = useCallback(() => {
-    if (!ready || !adsOn || interstitial.status !== 'loaded') return false;
-    const now = Date.now();
-    if (now - lastInterstitial.current < ADS.interstitialMinGapSec * 1000) return false;
-    lastInterstitial.current = now;
-    interstitial.show();
-    return true;
-  }, [ready, adsOn, interstitial.status, interstitial.show]);
+  // Reklam kapanınca: ödül kazanıldıysa bildir, sonra bir sonrakini hazırla
+  useEffect(() => {
+    if (rewarded.status === 'closed') {
+      const cb = onEarnedRef.current;
+      const earned = earnedRef.current;
+      onEarnedRef.current = null;
+      earnedRef.current = false;
+      if (earned && cb) cb();
+      rewarded.load();
+    }
+  }, [rewarded.status]);
+
+  const rewardState: AdsState['rewardState'] =
+    rewarded.status === 'loaded'
+      ? 'ready'
+      : rewarded.status === 'loading' || rewarded.status === 'idle' || rewarded.status === 'showing'
+        ? 'loading'
+        : 'unavailable';
+
+  const watchRewarded = useCallback(
+    (onEarned: () => void) => {
+      if (!ready || !adsOn) return false;
+      if (rewarded.status !== 'loaded') {
+        if (rewarded.status === 'error' || rewarded.status === 'no-fill' || rewarded.status === 'closed') rewarded.load();
+        return false;
+      }
+      onEarnedRef.current = onEarned;
+      earnedRef.current = false;
+      rewarded.show();
+      return true;
+    },
+    [ready, adsOn, rewarded.status],
+  );
 
   const value: AdsState = {
     enabled: adsOn,
@@ -146,7 +177,8 @@ export function AdsProvider({ children }: { children: React.ReactNode }) {
     requestOptions,
     setKvkkChoice,
     openPrivacyOptions,
-    showInterstitial,
+    rewardState,
+    watchRewarded,
   };
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

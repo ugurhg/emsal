@@ -12,7 +12,16 @@ const today = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-type DayLog = { day: string; ids: string[] };
+/** ids: bugün açılan farklı kararlar; bonus: ödüllü reklamla kazanılan ek hak */
+type DayLog = { day: string; ids: string[]; bonus?: number };
+
+const limitOf = (log: DayLog) => FREE.dailyViews + (log.bonus ?? 0);
+
+async function write(log: DayLog) {
+  try {
+    await AsyncStorage.setItem(K_DAY, JSON.stringify(log));
+  } catch {}
+}
 
 async function read(): Promise<DayLog> {
   try {
@@ -23,22 +32,29 @@ async function read(): Promise<DayLog> {
   return { day: today(), ids: [] };
 }
 
-export async function viewedToday(): Promise<number> {
-  return (await read()).ids.length;
+/** Bugün kalan ücretsiz karar hakkı */
+export async function remainingToday(): Promise<number> {
+  const log = await read();
+  return Math.max(0, limitOf(log) - log.ids.length);
 }
 
-export type ViewCheck =
-  | { allowed: true; isNew: boolean; count: number }
-  | { allowed: false; count: number };
+/** Ödüllü reklam izlendiğinde bugünkü hakkı artırır; yeni kalan hakkı döner */
+export async function addRewardViews(): Promise<number> {
+  const log = await read();
+  const next = { ...log, bonus: (log.bonus ?? 0) + FREE.rewardViews };
+  await write(next);
+  return Math.max(0, limitOf(next) - next.ids.length);
+}
+
+export type ViewCheck = { allowed: boolean; remaining: number };
 
 /** Kararı açmadan önce çağrılır; izin verilirse kaydı da tutar. */
 export async function checkAndRecordView(id: string): Promise<ViewCheck> {
   const log = await read();
-  if (log.ids.includes(id)) return { allowed: true, isNew: false, count: log.ids.length };
-  if (log.ids.length >= FREE.dailyViews) return { allowed: false, count: log.ids.length };
-  const next = { day: log.day, ids: [...log.ids, id] };
-  try {
-    await AsyncStorage.setItem(K_DAY, JSON.stringify(next));
-  } catch {}
-  return { allowed: true, isNew: true, count: next.ids.length };
+  const remaining = (l: DayLog) => Math.max(0, limitOf(l) - l.ids.length);
+  if (log.ids.includes(id)) return { allowed: true, remaining: remaining(log) };
+  if (log.ids.length >= limitOf(log)) return { allowed: false, remaining: 0 };
+  const next = { ...log, ids: [...log.ids, id] };
+  await write(next);
+  return { allowed: true, remaining: remaining(next) };
 }

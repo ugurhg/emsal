@@ -9,7 +9,7 @@ import type { Plan, ProReason } from '../pro';
 import type { IconName } from './ui';
 
 const REASONS: Record<ProReason, string> = {
-  limit: `Bugünkü ${FREE.dailyViews} ücretsiz karar görüntüleme hakkınız doldu. Yarın yeniden açılır ya da Pro ile sınırsız okuyabilirsiniz.`,
+  limit: `Bugünkü ücretsiz karar görüntüleme hakkınız doldu. Kısa bir reklam izleyerek ${FREE.rewardViews} karar hakkı daha kazanabilir ya da Pro ile sınırsız okuyabilirsiniz. Ücretsiz hakkınız yarın yenilenir.`,
   save: `Ücretsiz sürümde en fazla ${FREE.saveLimit} karar kaydedilebilir.`,
   organize: 'Klasör ve not özellikleri Emsal Pro’ya dahildir.',
   pdf: 'Künyeli PDF çıktısı Emsal Pro’ya dahildir.',
@@ -19,15 +19,26 @@ const REASONS: Record<ProReason, string> = {
 
 const FEATURES: { icon: IconName; title: string; body: string }[] = [
   { icon: 'infinite-outline', title: 'Sınırsız karar okuma', body: `Ücretsiz sürümde günde ${FREE.dailyViews} karar` },
-  { icon: 'eye-off-outline', title: 'Reklamsız', body: 'Banner ve geçiş reklamları kalkar' },
+  { icon: 'eye-off-outline', title: 'Reklamsız', body: 'Uygulamadaki tüm reklamlar kalkar' },
   { icon: 'bookmarks-outline', title: 'Sınırsız kayıt', body: `Ücretsiz sürümde ${FREE.saveLimit} karar` },
   { icon: 'folder-open-outline', title: 'Klasörler ve notlar', body: 'Kararları dosya ya da konuya göre ayırın, not ekleyin' },
   { icon: 'document-attach-outline', title: 'Künyeli PDF', body: 'Kararı künye ve notunuzla PDF olarak paylaşın' },
 ];
 
-export function ProSheet() {
+export function ProSheet({
+  onWatchAd,
+  rewardState,
+}: {
+  /** Ödüllü reklamı başlatır; başlatabildiyse true döner */
+  onWatchAd: () => boolean;
+  /** null: reklam yok (Pro ya da reklamlar kapalı) */
+  rewardState: 'ready' | 'loading' | 'unavailable' | null;
+}) {
   const insets = useSafeAreaInsets();
   const pro = usePro();
+  const [adNote, setAdNote] = React.useState<string | null>(null);
+  React.useEffect(() => setAdNote(null), [pro.paywall]);
+  const showReward = pro.paywall === 'limit' && rewardState !== null;
   const visible = pro.paywall !== null;
   const reason = pro.paywall ? REASONS[pro.paywall] : '';
 
@@ -71,6 +82,28 @@ export function ProSheet() {
           </View>
           <Text style={styles.title}>Emsal Pro</Text>
           {reason ? <Text style={styles.reason}>{reason}</Text> : null}
+
+          {showReward ? (
+            <Pressable
+              onPress={() => {
+                if (!onWatchAd()) setAdNote('Reklam henüz hazır değil. Birkaç saniye sonra yeniden deneyin.');
+              }}
+              disabled={rewardState === 'loading'}
+              android_ripple={{ color: '#0002' }}
+              style={[styles.reward, rewardState === 'loading' && { opacity: 0.6 }]}
+              accessibilityRole="button"
+            >
+              <Ionicons name="play-circle-outline" size={26} color={C.copper} />
+              <View style={{ flex: 1, marginLeft: 12 }}>
+                <Text style={styles.rewardTitle}>Reklam izle, {FREE.rewardViews} karar hakkı kazan</Text>
+                <Text style={styles.rewardSub}>
+                  {rewardState === 'loading' ? 'Reklam hazırlanıyor…' : 'Kısa bir video reklam; izledikten sonra karar açılır'}
+                </Text>
+              </View>
+            </Pressable>
+          ) : null}
+          {adNote ? <Text style={styles.message}>{adNote}</Text> : null}
+          {showReward ? <Text style={styles.or}>ya da</Text> : null}
 
           <View style={{ marginTop: 18 }}>
             {FEATURES.map((f) => (
@@ -147,6 +180,20 @@ const styles = StyleSheet.create({
   },
   featureTitle: { fontSize: 15.5, fontWeight: '700', color: C.ink },
   featureBody: { fontSize: 13, color: C.muted, marginTop: 1 },
+  reward: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 16,
+    padding: 14,
+    borderRadius: radius.m,
+    borderWidth: 1.5,
+    borderColor: C.copper,
+    backgroundColor: C.copperSoft,
+    overflow: 'hidden',
+  },
+  rewardTitle: { fontSize: 15.5, fontWeight: '700', color: C.ink },
+  rewardSub: { fontSize: 12.5, color: C.inkSoft, marginTop: 2 },
+  or: { textAlign: 'center', color: C.muted, marginTop: 14, marginBottom: -4, fontSize: 13 },
   plan: {
     flexDirection: 'row',
     alignItems: 'center',
