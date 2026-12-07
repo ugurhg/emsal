@@ -1,0 +1,79 @@
+12-07 22:11:28.880  3594  3594 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 22:11:28.885  3594  3594 I AndroidRuntime: Using default boot image
+12-07 22:11:28.890  3594  3594 I AndroidRuntime: Leaving lock profiling enabled
+12-07 22:11:29.326  3594  3594 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-07 22:11:30.357  3594  3594 I AndroidRuntime: VM exiting with result code 0.
+12-07 22:11:31.796  3666  3751 I ReactNativeJS: Running "main"
+12-07 22:11:38.052  3666  3751 E ReactNativeJS: '[Expo-IAP]', 'Error fetching products:', { [[expo-iap]: PurchaseError: Failed to query product]
+12-07 22:11:38.052  3666  3751 E ReactNativeJS:   name: '[expo-iap]: PurchaseError',
+12-07 22:11:38.052  3666  3751 E ReactNativeJS:   responseCode: -1,
+12-07 22:11:38.052  3666  3751 E ReactNativeJS:   debugMessage: 'Service connection is disconnected.',
+12-07 22:11:38.052  3666  3751 E ReactNativeJS:   code: 'query-product',
+12-07 22:11:38.052  3666  3751 E ReactNativeJS:   productId: undefined,
+12-07 22:11:38.052  3666  3751 E ReactNativeJS:   productIds: [ 'emsal_pro' ],
+12-07 22:11:38.052  3666  3751 E ReactNativeJS:   productType: 'subs',
+12-07 22:11:38.052  3666  3751 E ReactNativeJS:   isEmptyProductList: true,
+12-07 22:11:38.052  3666  3751 E ReactNativeJS:   subResponseCodeAndroid: undefined,
+12-07 22:11:38.052  3666  3751 E ReactNativeJS:   platform: 'android' }
+12-07 22:11:41.358  3666  3751 E ReactNativeJS: '[Expo-IAP]', 'Error fetching available purchases:', { [[expo-iap]: PurchaseError: Store service is not connected]
+12-07 22:11:41.358  3666  3751 E ReactNativeJS:   name: '[expo-iap]: PurchaseError',
+12-07 22:11:41.358  3666  3751 E ReactNativeJS:   responseCode: undefined,
+12-07 22:11:41.358  3666  3751 E ReactNativeJS:   debugMessage: 'Service connection is disconnected.',
+12-07 22:11:41.358  3666  3751 E ReactNativeJS:   code: 'service-disconnected',
+12-07 22:11:41.358  3666  3751 E ReactNativeJS:   productId: undefined,
+12-07 22:11:41.358  3666  3751 E ReactNativeJS:   productIds: undefined,
+12-07 22:11:41.358  3666  3751 E ReactNativeJS:   productType: undefined,
+12-07 22:11:41.358  3666  3751 E ReactNativeJS:   isEmptyProductList: undefined,
+12-07 22:11:41.358  3666  3751 E ReactNativeJS:   subResponseCodeAndroid: 'no-applicable-sub-response-code',
+12-07 22:11:41.358  3666  3751 E ReactNativeJS:   platform: 'android' }
+12-07 22:11:44.404  3666  3751 E ReactNativeJS: '[Expo-IAP]', 'Error getting active subscriptions:', { [[expo-iap]: PurchaseError: Store service is not connected]
+12-07 22:11:44.404  3666  3751 E ReactNativeJS:   name: '[expo-iap]: PurchaseError',
+12-07 22:11:44.404  3666  3751 E ReactNativeJS:   responseCode: undefined,
+12-07 22:11:44.404  3666  3751 E ReactNativeJS:   debugMessage: 'Service connection is disconnected.',
+12-07 22:11:44.404  3666  3751 E ReactNativeJS:   code: 'service-disconnected',
+12-07 22:11:44.404  3666  3751 E ReactNativeJS:   productId: undefined,
+12-07 22:11:44.404  3666  3751 E ReactNativeJS:   productIds: undefined,
+12-07 22:11:44.404  3666  3751 E ReactNativeJS:   productType: undefined,
+12-07 22:11:44.404  3666  3751 E ReactNativeJS:   isEmptyProductList: undefined,
+12-07 22:11:44.404  3666  3751 E ReactNativeJS:   subResponseCodeAndroid: 'no-applicable-sub-response-code',
+12-07 22:11:44.404  3666  3751 E ReactNativeJS:   platform: 'android' }
+12-07 22:11:55.997  4850  4850 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 22:11:56.019  4850  4850 I AndroidRuntime: Using default boot image
+12-07 22:11:56.019  4850  4850 I AndroidRuntime: Leaving lock profiling enabled
+12-07 22:11:56.249  4850  4850 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-07 22:11:57.346  4850  4850 D AndroidRuntime: Shutting down VM
+12-07 22:12:01.549  5029  5029 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 22:12:01.555  5029  5029 I AndroidRuntime: Using default boot image
+12-07 22:12:01.555  5029  5029 I AndroidRuntime: Leaving lock profiling enabled
+12-07 22:12:01.752  5029  5029 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-07 22:12:02.857  5029  5029 D AndroidRuntime: Shutting down VM
+12-07 22:12:42.958  6630  6630 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 22:12:42.984  6630  6630 I AndroidRuntime: Using default boot image
+12-07 22:12:42.984  6630  6630 I AndroidRuntime: Leaving lock profiling enabled
+12-07 22:12:43.217  6630  6630 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-07 22:12:44.451  6630  6630 D AndroidRuntime: Shutting down VM
+12-07 22:12:53.708  6732  6732 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 22:12:53.719  6732  6732 I AndroidRuntime: Using default boot image
+12-07 22:12:53.719  6732  6732 I AndroidRuntime: Leaving lock profiling enabled
+12-07 22:12:53.952  6732  6732 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-07 22:12:55.017  6732  6732 D AndroidRuntime: Shutting down VM
+12-07 22:13:00.117  6792  6792 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 22:13:00.121  6792  6792 I AndroidRuntime: Using default boot image
+12-07 22:13:00.121  6792  6792 I AndroidRuntime: Leaving lock profiling enabled
+12-07 22:13:00.223  6792  6792 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-07 22:13:01.300  6792  6792 D AndroidRuntime: Shutting down VM
+12-07 22:13:14.713  6886  6886 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 22:13:14.717  6886  6886 I AndroidRuntime: Using default boot image
+12-07 22:13:14.717  6886  6886 I AndroidRuntime: Leaving lock profiling enabled
+12-07 22:13:14.818  6886  6886 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-07 22:13:15.873  6886  6886 D AndroidRuntime: Shutting down VM
+12-07 22:13:18.969  6918  6918 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 22:13:18.973  6918  6918 I AndroidRuntime: Using default boot image
+12-07 22:13:18.973  6918  6918 I AndroidRuntime: Leaving lock profiling enabled
+12-07 22:13:19.082  6918  6918 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-07 22:13:20.142  6918  6918 D AndroidRuntime: Shutting down VM
+12-07 22:13:24.221  6955  6955 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 22:13:24.225  6955  6955 I AndroidRuntime: Using default boot image
+12-07 22:13:24.225  6955  6955 I AndroidRuntime: Leaving lock profiling enabled
+12-07 22:13:24.328  6955  6955 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-07 22:13:25.415  6955  6955 D AndroidRuntime: Shutting down VM
