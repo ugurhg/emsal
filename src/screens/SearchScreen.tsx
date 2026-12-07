@@ -36,13 +36,12 @@ const EXAMPLES = ['kira tespit', 'işe iade', 'manevi tazminat', 'ortaklığın 
 
 export function SearchScreen({
   onOpen,
-  remaining,
+  isPro,
   onGoPro,
   onMenu,
 }: {
   onOpen: (k: KararOzet, query: string) => void;
-  /** Ücretsiz sürümde bugün kalan karar hakkı; Pro'da null */
-  remaining: number | null;
+  isPro: boolean;
   onGoPro: () => void;
   onMenu: () => void;
 }) {
@@ -233,16 +232,11 @@ export function SearchScreen({
           <Text style={styles.brandName}>{APP_NAME}</Text>
           <Text style={styles.brandTag}>{APP_TAGLINE}</Text>
         </View>
-        {remaining !== null ? (
-          <Pressable onPress={onGoPro} style={styles.quota} hitSlop={6} accessibilityLabel="Emsal Pro">
-            <Text style={styles.quotaNum}>{remaining}</Text>
-            <Text style={styles.quotaLbl}>karar{'\n'}hakkı</Text>
-          </Pressable>
-        ) : (
+        {isPro ? (
           <View style={styles.proBadge}>
             <Text style={styles.proBadgeText}>PRO</Text>
           </View>
-        )}
+        ) : null}
         <Pressable onPress={onMenu} hitSlop={10} style={styles.menuBtn} accessibilityLabel="Menü" accessibilityRole="button">
           <Ionicons name="ellipsis-vertical" size={20} color={C.inkSoft} />
         </Pressable>

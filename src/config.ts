@@ -30,8 +30,6 @@ export const ADS = {
   enabled: true,
   /** Banner reklam birimi kimliği (ca-app-pub-XXXXXXXX/YYYYYYYY) */
   androidBanner: '',
-  /** Ödüllü (rewarded) reklam birimi kimliği — günlük hakkı dolan kullanıcı isterse izler */
-  androidRewarded: '',
   /** Reklamların konuyla ilgili olması için anahtar kelimeler */
   keywords: ['hukuk', 'avukat', 'dava', 'mahkeme', 'yargıtay kararları'],
 };
@@ -48,10 +46,6 @@ export const PRO = {
 
 /** Ücretsiz sürüm sınırları */
 export const FREE = {
-  /** Günde açılabilecek farklı karar sayısı (kaydedilenler ve örnekler sayılmaz) */
-  dailyViews: 3,
-  /** Ödüllü reklam izleyen kullanıcıya verilecek ek karar hakkı */
-  rewardViews: 3,
   /** Ücretsiz kaydedilebilecek karar sayısı */
   saveLimit: 10,
 };

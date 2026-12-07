@@ -16,7 +16,7 @@ const GRACE_MS = 3 * 24 * 3600 * 1000;
 
 export type Plan = 'monthly' | 'yearly';
 export type PlanInfo = { plan: Plan; price: string; period: string; trial?: string; offerToken: string };
-export type ProReason = 'limit' | 'save' | 'organize' | 'pdf' | 'ads' | 'about';
+export type ProReason = 'save' | 'organize' | 'pdf' | 'ads' | 'about';
 
 type ProState = {
   isPro: boolean;

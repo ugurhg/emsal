@@ -11,8 +11,8 @@ arayüzü olan bağımsız bir Android uygulamasıdır.
 - Tek dokunuşla künye kopyalama: `Yargıtay 6. HD, E. 2013/13464, K. 2014/4513, T. 08.04.2014`
 - Kararı kaydetme (internetsiz okuma), paylaşma, resmi kaynakta açma
 - Son aramalar; hesap gerekmez
-- Ücretsiz sürüm: sınırsız arama, günde 3 karar okuma, 10 kayıt; alt banner (Google AdMob); günlük hak dolunca isteğe bağlı ödüllü reklamla +3 karar; kişiselleştirilmiş reklam için KVKK açık rıza ekranı
-- **Emsal Pro** (Google Play aboneliği, aylık/yıllık): reklamsız, sınırsız okuma ve kayıt, klasörler ve notlar, künyeli PDF çıktısı
+- Ücretsiz sürüm: sınırsız arama ve karar okuma, 10 kayıt; yalnızca ekranın altında küçük bir banner reklam (Google AdMob); kişiselleştirilmiş reklam için KVKK açık rıza ekranı
+- **Emsal Pro** (Google Play aboneliği, aylık/yıllık): reklamsız, sınırsız kayıt, klasörler ve notlar, künyeli PDF çıktısı
 
 ---
 
@@ -71,16 +71,15 @@ Google Play, uygulamanın her sürümünün aynı "yükleme anahtarıyla" imzala
 ### 6. Adım — Reklam geliri (Google AdMob)
 1. https://admob.google.com → Google hesabınızla kaydolun; ödeme ve vergi bilgilerinizi girin.
 2. **Uygulamalar → Uygulama ekle → Android**. Uygulama henüz Play'de değilse "Hayır" deyip adını yazın (Play'e çıkınca bağlarsınız).
-3. Bu uygulama için iki **reklam birimi** oluşturun: **Banner** ve **Ödüllü (Rewarded)**. Ödüllü birimde ödül olarak "1 adet / karar hakkı" yazmanız yeterli; uygulama kendi +3 hakkını verir.
+3. Bu uygulama için bir **Banner** reklam birimi oluşturun.
 4. Üç kimliği Claude'a verin (ya da kendiniz yazın):
    - Uygulama kimliği (`ca-app-pub-…~…`) → `app.json` içindeki `androidAppId`
    - Banner birimi (`ca-app-pub-…/…`) → `src/config.ts` içindeki `androidBanner`
-   - Ödüllü birim → `src/config.ts` içindeki `androidRewarded`
 5. **app-ads.txt:** AdMob, Play'deki "web sitesi" adresinizin kökünde bir `app-ads.txt` dosyası ister. GitHub'da `KULLANICI-ADINIZ.github.io` adlı ikinci bir herkese açık depo açıp içine AdMob'un verdiği tek satırlık `app-ads.txt` dosyasını koyun; Play Console'daki geliştirici web sitesine `https://KULLANICI-ADINIZ.github.io` yazın.
 6. **Gizlilik ve mesajlar** (AdMob menüsü) → **GDPR** mesajını oluşturup yayınlayın (AB'deki kullanıcılar için zorunlu; uygulama bu formu kendiliğinden gösterir).
 
 > ⚠️ **Kendi reklamlarınıza asla tıklamayın** ve yakınlarınızdan tıklamalarını istemeyin; AdMob bunu "geçersiz trafik" sayar ve hesabı kalıcı kapatabilir. Kimlikleri girmeden önce yapılan derlemeler Google'ın **test** reklamlarını gösterir; bunlar para kazandırmaz ama güvenlidir.
-> Uygulamada kendiliğinden açılan tam ekran reklam yoktur. Tam ekran reklam yalnızca günlük hakkı dolan kullanıcı "Reklam izle, 3 karar hakkı kazan" seçeneğine dokunursa gösterilir.
+> Uygulamada tam ekran reklam yoktur; yalnızca ekranın altında küçük bir banner gösterilir.
 
 ### 7. Adım — Emsal Pro aboneliği (Google Play)
 Uygulama sunucu kullanmaz; abonelik durumu doğrudan Google Play'den okunur.
@@ -97,7 +96,7 @@ Uygulama sunucu kullanmaz; abonelik durumu doğrudan Google Play'den okunur.
 6. **Ayarlar → Lisans testi**: Kendi Gmail adresinizi ekleyin; böylece satın almayı gerçek para ödemeden deneyebilirsiniz.
 7. Uygulamada test: Hakkında → Pro'ya geç → plan seç → satın al. Pro etkinleşince reklamlar kalkar, sınır kalkar, Klasör/not ve PDF açılır.
 
-Ücretsiz sürüm sınırları ve reklam ayarları `src/config.ts` içindeki `FREE` ve `ADS` bölümlerinden değiştirilebilir (günde 3 karar, ödüllü reklamla +3 karar, 10 kayıt).
+Ücretsiz sürüm sınırları ve reklam ayarları `src/config.ts` içindeki `FREE` ve `ADS` bölümlerinden değiştirilebilir (ücretsiz kayıt sınırı: 10).
 
 ### Güncelleme yayınlamak
 Claude'dan değişikliği isteyin → dosyalar depoya gelsin → **Run workflow**'u **bir artırılmış sürüm koduyla** (2, 3, …) çalıştırın → yeni `.aab`'yi Play Console'a yükleyin.
@@ -121,7 +120,7 @@ Emsal, Yargıtay kararlarını telefonunuzdan hızlı ve rahat aramanız için t
 • Kararları kaydedip internetsiz okuma, paylaşma, metni kopyalama
 • Ayarlanabilir yazı boyutu, sade ve göz yormayan okuma ekranı
 • Hesap gerekmez; ücretsiz sürüm reklamlarla desteklenir
-• Emsal Pro aboneliği: reklamsız, sınırsız okuma ve kayıt, klasörler, notlar ve künyeli PDF
+• Emsal Pro aboneliği: reklamsız, sınırsız kayıt, klasörler, notlar ve künyeli PDF
 
 ÖNEMLİ: Emsal resmi bir uygulama değildir; Yargıtay Başkanlığı veya başka bir kamu kurumuyla bağlantısı yoktur. Karar metinleri, Yargıtay Başkanlığının herkese açık Karar Arama hizmetinden anlık olarak alınır. Resmi kaynak: https://karararama.yargitay.gov.tr — Yargıtay'ın arama servisi yurt dışından gelen bağlantıları yanıtlamayabilir; uygulamayı Türkiye'deki bir internet bağlantısıyla kullanın. Uygulamadaki metinler resmi nitelik taşımaz; hukuki işlemlerde kararın resmi kaynaktaki metni esas alınmalıdır.
 

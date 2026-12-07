@@ -8,7 +8,6 @@ import mobileAds, {
   BannerAdSize,
   MaxAdContentRating,
   TestIds,
-  useRewardedAd,
 } from 'react-native-google-mobile-ads';
 import type { RequestOptions } from 'react-native-google-mobile-ads';
 import { ADS } from './config';
@@ -32,13 +31,6 @@ type AdsState = {
   requestOptions: RequestOptions;
   setKvkkChoice: (c: KvkkChoice) => Promise<void>;
   openPrivacyOptions: () => Promise<void>;
-  /** Ödüllü reklamın durumu: hazır, yükleniyor ya da şu an yok */
-  rewardState: 'ready' | 'loading' | 'unavailable';
-  /**
-   * Kullanıcının açıkça istediği ödüllü reklamı gösterir.
-   * onEarned: kullanıcı ödülü kazandığında (reklam kapanınca) bir kez çağrılır.
-   */
-  watchRewarded: (onEarned: () => void) => boolean;
 };
 
 const Ctx = createContext<AdsState | null>(null);
@@ -52,8 +44,6 @@ export function AdsProvider({ children }: { children: React.ReactNode }) {
   const [gdprApplies, setGdpr] = useState(false);
   const [privacyOptionsRequired, setPrivacyReq] = useState(false);
   const { isPro } = usePro();
-  const onEarnedRef = useRef<(() => void) | null>(null);
-  const earnedRef = useRef(false);
   const adsOn = ADS.enabled && !isPro;
 
   useEffect(() => {
@@ -122,51 +112,6 @@ export function AdsProvider({ children }: { children: React.ReactNode }) {
     [personalized],
   );
 
-  const rewarded = useRewardedAd({
-    adUnitId: adsOn ? unit(ADS.androidRewarded, TestIds.REWARDED) : null,
-    requestOptions,
-    autoLoad: ready && adsOn,
-  });
-
-  // Ödül kazanıldığını işaretle
-  useEffect(() => {
-    if (rewarded.earnedReward) earnedRef.current = true;
-  }, [rewarded.earnedReward]);
-
-  // Reklam kapanınca: ödül kazanıldıysa bildir, sonra bir sonrakini hazırla
-  useEffect(() => {
-    if (rewarded.status === 'closed') {
-      const cb = onEarnedRef.current;
-      const earned = earnedRef.current;
-      onEarnedRef.current = null;
-      earnedRef.current = false;
-      if (earned && cb) cb();
-      rewarded.load();
-    }
-  }, [rewarded.status]);
-
-  const rewardState: AdsState['rewardState'] =
-    rewarded.status === 'loaded'
-      ? 'ready'
-      : rewarded.status === 'loading' || rewarded.status === 'idle' || rewarded.status === 'showing'
-        ? 'loading'
-        : 'unavailable';
-
-  const watchRewarded = useCallback(
-    (onEarned: () => void) => {
-      if (!ready || !adsOn) return false;
-      if (rewarded.status !== 'loaded') {
-        if (rewarded.status === 'error' || rewarded.status === 'no-fill' || rewarded.status === 'closed') rewarded.load();
-        return false;
-      }
-      onEarnedRef.current = onEarned;
-      earnedRef.current = false;
-      rewarded.show();
-      return true;
-    },
-    [ready, adsOn, rewarded.status],
-  );
-
   const value: AdsState = {
     enabled: adsOn,
     ready,
@@ -177,8 +122,6 @@ export function AdsProvider({ children }: { children: React.ReactNode }) {
     requestOptions,
     setKvkkChoice,
     openPrivacyOptions,
-    rewardState,
-    watchRewarded,
   };
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

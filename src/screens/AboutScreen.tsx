@@ -29,7 +29,7 @@ export function AboutScreen({ onBack }: { onBack: () => void }) {
         <Text style={[styles.body, { color: '#CFDDD7' }]}>
           {pro.isPro
             ? 'Reklamsız ve sınırsız kullanım, klasörler, notlar ve PDF çıktısı açık. Teşekkürler!'
-            : `Ücretsiz sürümde günde ${FREE.dailyViews} karar okunabilir ve ${FREE.saveLimit} karar kaydedilebilir. Pro ile sınırlar ve reklamlar kalkar; klasör, not ve PDF özellikleri açılır.`}
+            : `Ücretsiz sürümde arama ve karar okuma sınırsızdır; ${FREE.saveLimit} karar kaydedilebilir. Pro ile reklamlar ve kayıt sınırı kalkar; klasör, not ve PDF özellikleri açılır.`}
         </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 12 }}>
           {pro.isPro ? (

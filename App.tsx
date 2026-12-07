@@ -15,10 +15,7 @@ import { AdsProvider, BottomBanner, useAds } from './src/ads';
 import { AdConsentSheet } from './src/components/AdConsentSheet';
 import { ProProvider, usePro } from './src/pro';
 import { ProSheet } from './src/components/ProSheet';
-import { addRewardViews, checkAndRecordView, remainingToday } from './src/quota';
 import { MenuSheet } from './src/components/MenuSheet';
-import { isSample } from './src/samples';
-import { FREE } from './src/config';
 
 type Tab = 'ara' | 'kayit';
 
@@ -34,51 +31,11 @@ function Shell() {
   const [saved, setSaved] = useState<SavedSummary[]>([]);
   const ads = useAds();
   const pro = usePro();
-  const [remaining, setRemaining] = useState<number>(FREE.dailyViews);
   const [menuOpen, setMenuOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
-  /** Hak dolduğu için açılamayan karar; ödüllü reklamdan sonra açılır */
-  const [pending, setPending] = useState<{ k: KararOzet; q: string } | null>(null);
-
-  useEffect(() => {
-    remainingToday().then(setRemaining);
-  }, [detail]);
 
   const closeDetail = useCallback(() => setDetail(null), []);
-
-  /** Karar açma: ücretsiz sürümde günlük sınır; dolunca abonelik ya da ödüllü reklam seçeneği */
-  const openDetail = useCallback(
-    async (k: KararOzet, q: string) => {
-      const free = !pro.isPro && !isSample(k.id) && !saved.some((s) => s.id === k.id);
-      if (free) {
-        const r = await checkAndRecordView(k.id);
-        setRemaining(r.remaining);
-        if (!r.allowed) {
-          setPending({ k, q });
-          pro.openPaywall('limit');
-          return;
-        }
-      }
-      setDetail({ k, q });
-    },
-    [pro.isPro, saved],
-  );
-
-  /** Kullanıcı "reklam izle"ye dokundu: ödül kazanılınca hak eklenir ve bekleyen karar açılır */
-  const watchAdForViews = useCallback(() => {
-    const started = ads.watchRewarded(async () => {
-      setRemaining(await addRewardViews());
-      const p = pending;
-      setPending(null);
-      if (p) {
-        const r = await checkAndRecordView(p.k.id);
-        setRemaining(r.remaining);
-        if (r.allowed) setDetail(p);
-      }
-    });
-    if (started) pro.closePaywall();
-    return started;
-  }, [ads.watchRewarded, pending]);
+  const openDetail = useCallback((k: KararOzet, q: string) => setDetail({ k, q }), []);
 
   const refreshSaved = useCallback(() => {
     getSavedIndex().then(setSaved);
@@ -112,7 +69,7 @@ function Shell() {
         <View style={[styles.page, tab !== 'ara' && styles.hidden]}>
           <SearchScreen
             onOpen={openDetail}
-            remaining={pro.isPro ? null : remaining}
+            isPro={pro.isPro}
             onGoPro={() => pro.openPaywall('about')}
             onMenu={() => setMenuOpen(true)}
           />
@@ -162,7 +119,7 @@ function Shell() {
 
       <MenuSheet visible={menuOpen} onClose={() => setMenuOpen(false)} onAbout={() => setAboutOpen(true)} />
       <AdConsentSheet visible={ads.needsKvkkPrompt} />
-      <ProSheet onWatchAd={watchAdForViews} rewardState={ads.enabled ? ads.rewardState : null} />
+      <ProSheet />
     </View>
   );
 }
