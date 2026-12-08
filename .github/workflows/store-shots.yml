@@ -27,7 +27,9 @@ jobs:
       - run: npm ci
 
       - name: Reklamları kapat (yalnızca ekran görüntüsü derlemesi)
-        run: sed -i 's/enabled: true,/enabled: false,/' src/config.ts && grep -n enabled src/config.ts
+        run: |
+          sed -i 's/enabled: true,/enabled: false,/' src/config.ts
+          grep -n enabled src/config.ts
 
       - run: npx expo prebuild --platform android --no-install
 
