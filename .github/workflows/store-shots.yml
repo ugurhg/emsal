@@ -1,0 +1,65 @@
+# Mağaza için 1080x1920 (9:16) reklamsız ekran görüntüleri üretir ve "magaza-gorselleri" dalına yazar.
+name: Magaza ekran goruntuleri
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - run: npm ci
+
+      - name: Reklamları kapat (yalnızca ekran görüntüsü derlemesi)
+        run: sed -i 's/enabled: true,/enabled: false,/' src/config.ts && grep -n enabled src/config.ts
+
+      - run: npx expo prebuild --platform android --no-install
+
+      - name: APK derle (emülatör için x86_64)
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64 -PopeniapStore=play
+
+      - name: KVM izni
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Emülatörde çalıştır
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash .github/scripts/store-shots.sh
+
+      - name: Görüntüleri "magaza-gorselleri" dalına yaz
+        if: always()
+        run: |
+          mkdir -p teshis-out
+          cd teshis-out
+          git init -q
+          git config user.name "emsal-bot"
+          git config user.email "bot@example.invalid"
+          git add -A
+          git commit -qm "Teşhis: run ${{ github.run_id }}" || true
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/magaza-gorselleri
