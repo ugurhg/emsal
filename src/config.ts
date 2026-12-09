@@ -29,7 +29,7 @@ export const ADS = {
   /** false yaparsanız uygulama tamamen reklamsız derlenir */
   enabled: true,
   /** Banner reklam birimi kimliği (ca-app-pub-XXXXXXXX/YYYYYYYY) */
-  androidBanner: '',
+  androidBanner: 'ca-app-pub-8129315086243686/6633965066',
   /** Reklamların konuyla ilgili olması için anahtar kelimeler */
   keywords: ['hukuk', 'avukat', 'dava', 'mahkeme', 'yargıtay kararları'],
 };
